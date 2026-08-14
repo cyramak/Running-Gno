@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Anima Marathon">
-  <title>Anima Marathon Voyage</title>
+  <meta name="apple-mobile-web-app-title" content="Gno Marathon">
+  <title>Gno's Halbmarathon</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -106,13 +106,13 @@
     }
 
     .bar-fill {
-      background: linear-gradient(90deg, #007AFF, #5856D6);
+      background: linear-gradient(90deg, #007AFF, #AF52DE);
       height: 100%;
       width: 0%;
       transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* HERO CARD: Nächster Lauf */
+    /* HERO CARD */
     .hero-card {
       background: linear-gradient(145deg, #ffffff, #fdfdfd);
       border: 2px solid var(--accent);
@@ -165,7 +165,7 @@
       box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
     }
 
-    /* Log Details (Input Fields) */
+    /* Log Inputs */
     .log-inputs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -213,14 +213,14 @@
       grid-column: span 2;
       background: var(--purple-soft);
       color: var(--purple);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 8px 12px;
-      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 10px;
       text-align: center;
     }
 
-    /* Phase & Wochen Timeline */
+    /* Timeline */
     .section-title {
       font-size: 1.15rem;
       font-weight: 800;
@@ -234,7 +234,6 @@
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
       overflow: hidden;
-      transition: all 0.2s ease;
     }
 
     .week-header {
@@ -308,14 +307,14 @@
       color: var(--text-secondary);
     }
 
-    /* BTS POPUP CELEBRATION */
+    /* MODAL POPUP */
     .modal-overlay {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -332,11 +331,11 @@
     .bts-modal {
       background: var(--card);
       width: 100%;
-      max-width: 380px;
+      max-width: 360px;
       border-radius: 24px;
-      padding: 24px;
+      padding: 22px;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
       animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
@@ -347,21 +346,22 @@
 
     .bts-gif-container {
       width: 100%;
-      height: 220px;
-      border-radius: 16px;
+      height: 200px;
+      border-radius: 14px;
       overflow: hidden;
       margin: 14px 0;
-      background: #000;
+      background: #111;
     }
 
     .bts-gif-container img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .bts-quote {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--purple);
       margin-bottom: 4px;
@@ -370,14 +370,14 @@
     .bts-subquote {
       font-size: 0.85rem;
       color: var(--text-secondary);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .btn-bts-close {
       background: var(--purple);
       color: #fff;
       border: none;
-      padding: 12px 24px;
+      padding: 13px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 0.95rem;
@@ -385,7 +385,7 @@
       cursor: pointer;
     }
 
-    /* Backup Button Box */
+    /* Backup */
     .backup-section {
       margin-top: 10px;
       background: var(--card);
@@ -418,13 +418,12 @@
   <div class="container">
     <header>
       <div class="header-top">
-        <h1>Anima's Marathon 🏃‍♀️</h1>
+        <h1>Gno's Halbmarathon 🏃‍♀️</h1>
         <span class="streak-badge" id="streak-badge">💜 0/156 Läufe</span>
       </div>
       <p class="subtitle">52 Wochen. 3 Läufe pro Woche. Ins Ziel!</p>
     </header>
 
-    <!-- Gesamtfortschritt -->
     <div class="progress-widget">
       <div class="progress-info">
         <span>GESAMTFORTSCHRITT</span>
@@ -435,19 +434,17 @@
       </div>
     </div>
 
-    <!-- HERO CARD: NÄCHSTE EINHEIT -->
-    <div id="hero-card-container">
-      <!-- Wird dynamisch mit der nächsten offenen Einheit befüllt -->
-    </div>
+    <!-- HERO CARD -->
+    <div id="hero-card-container"></div>
 
-    <!-- ALLE 52 WOCHEN -->
+    <!-- 52 WOCHEN -->
     <h2 class="section-title">Trainingsplan (52 Wochen)</h2>
     <div id="weeks-accordion" style="display:flex; flex-direction:column; gap:12px;"></div>
 
-    <!-- BACKUP CONTAINER -->
+    <!-- BACKUP -->
     <div class="backup-section">
       <div style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);">DATENSICHERUNG (BACKUP)</div>
-      <p style="font-size:0.8rem; color:var(--text-secondary);">Sichere deine Zeiten & Notizen als Text-Backup, damit nie etwas verloren geht.</p>
+      <p style="font-size:0.8rem; color:var(--text-secondary);">Sichere deine Zeiten & Notizen, damit dein Fortschritt nie verloren geht.</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn-backup" onclick="exportData()">💾 Exportieren</button>
         <button class="btn-backup" onclick="importData()">📥 Wiederherstellen</button>
@@ -455,44 +452,48 @@
     </div>
   </div>
 
-  <!-- BTS POPUP MODAL -->
+  <!-- CELEBRATION MODAL -->
   <div class="modal-overlay" id="bts-modal">
     <div class="bts-modal">
       <div class="bts-quote" id="bts-quote">„Smooth like butter!“ 🧈</div>
       <div class="bts-subquote" id="bts-subquote">BTS feuert dich an! Lauf abgeschlossen.</div>
       <div class="bts-gif-container">
-        <img id="bts-gif-img" src="" alt="BTS Celebration">
+        <img id="bts-gif-img" src="" alt="Celebration GIF">
       </div>
       <button class="btn-bts-close" onclick="closeBtsModal()">Borahae! Weiter geht's 💜</button>
     </div>
   </div>
 
   <script>
-    // BTS GIFs & Quotes Collection
+    // Universelle, hochverfügbare GIFs gepaart mit K-Pop Quotes
     const btsRewards = [
       {
-        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3h2cGk4dTBzb3prMXc4NHZ5aWtydzV3Z3F5bXRvN2c3OG42bWpiOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Vz58J8shFWOSVFsN5W/giphy.gif",
+        gif: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif",
         quote: "„Smooth like butter!“ 🧈",
         sub: "Jungkook applaudiert deiner Ausdauer!"
       },
       {
-        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExd245dW5pdHFrODRkZXJidmV2MmsyaHk4bzJmcWpua3hkdGF6aDR2biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kE2stKE8Ucw4w9WquT/giphy.gif",
+        gif: "https://media.giphy.com/media/yoJC2GnSClbPOkV0eA/giphy.gif",
         quote: "„You got the best of me!“ ✨",
-        sub: "Stark durchgezogen, Anima! Weiter so."
+        sub: "Stark durchgezogen, Gno! Weiter so."
       },
       {
-        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDFpNzVrb3lqMnZ4dzJvZmxocWN5MmtseWc4cG5yNXc5bnE2dnloOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QZDKw4sTCo15Zox7tX/giphy.gif",
+        gif: "https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif",
         quote: "„Teamwork makes the dream work!“ 💜",
         sub: "RM & Jimin sind stolz auf diesen Lauf!"
       },
       {
-        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNm45bjh1czFvOGM5NG9iaHFrNWhldzYxNmF6eW0xejB3eW5xNHU0bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Z984nsBAomFqaAy8tK/giphy.gif",
+        gif: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif",
         quote: "„Run bulletproof run, yeah you gotta run!“ 🏃‍♀️",
-        sub: "Ein Schritt näher an den 42,195 km!"
+        sub: "Ein großer Schritt näher ans Ziel!"
+      },
+      {
+        gif: "https://media.giphy.com/media/chzz1FQgqhytWRWbp3/giphy.gif",
+        quote: "„Permission to Dance (and Run)!“ 💃",
+        sub: "Absolute Spitzenklasse heute!"
       }
     ];
 
-    // 52 WOCHEN PLAN GENERATOR (3 Läufe pro Woche = 156 Läufe)
     function generateFullPlan() {
       const plan = [];
       for (let w = 1; w <= 52; w++) {
@@ -510,31 +511,29 @@
         } else if (w <= 24) {
           phase = 2;
           phaseName = "Phase 2: Ausdauer-Aufbau";
-          const dLong = Math.min(21, 10 + (w - 12));
+          const dLong = Math.min(21.1, 10 + (w - 12));
           l1 = { name: "Lauf 1 (Dienstag)", desc: "40–45 Min Lockerer Lauf", km: 6 };
           l2 = { name: "Lauf 2 (Donnerstag)", desc: "40 Min Fahrtspiel (Tempowechsel)", km: 6 };
           l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: w === 24 ? "21,1 km Halbmarathon-Test! 🎉" : `${dLong} km Langer Dauerlauf`, km: w === 24 ? 21.1 : dLong };
         } else if (w <= 36) {
           phase = 3;
           phaseName = "Phase 3: Spezifische Ausdauer";
-          const dLong = Math.min(28, 18 + Math.floor((w - 24) * 0.9));
+          const dLong = Math.min(21.1, 14 + Math.floor((w - 24) * 0.6));
           l1 = { name: "Lauf 1 (Dienstag)", desc: "50 Min Grundlagenausdauer", km: 7 };
           l2 = { name: "Lauf 2 (Donnerstag)", desc: "45 Min Zügiger Tempolauf", km: 7 };
-          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: `${dLong} km Langer Lauf (Gels testen)`, km: dLong };
+          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: `${dLong} km Ausdauerlauf`, km: dLong };
         } else {
           phase = 4;
-          phaseName = "Phase 4: Peak & Tapering";
-          let dLong = 30;
-          if (w >= 37 && w <= 39) dLong = 32;
-          else if (w === 40) dLong = 28;
-          else if (w <= 44) dLong = 22;
-          else if (w <= 48) dLong = 15;
-          else if (w < 52) dLong = 10;
-          else dLong = 42.2;
+          phaseName = "Phase 4: Finale Form";
+          let dLong = 18;
+          if (w >= 40 && w <= 46) dLong = 20;
+          else if (w <= 49) dLong = 14;
+          else if (w <= 51) dLong = 10;
+          else dLong = 21.1;
 
           l1 = { name: "Lauf 1 (Dienstag)", desc: w === 52 ? "20 Min Beine lockern" : "45 Min Lockerer Lauf", km: w === 52 ? 3 : 6 };
           l2 = { name: "Lauf 2 (Donnerstag)", desc: w === 52 ? "15 Min Shakeout Run" : "40 Min Locker mit Steigerungen", km: w === 52 ? 2 : 5 };
-          l3 = { name: "Lauf 3 (Sonntag)", desc: w === 52 ? "🏁 DER MARATHON TAG! 42,195 km 🎉" : `${dLong} km Vorbereitungslauf`, km: dLong };
+          l3 = { name: "Lauf 3 (Sonntag)", desc: w === 52 ? "🏁 DER WETTKAMPFTAG! 21,1 km 🎉" : `${dLong} km Vorbereitungslauf`, km: dLong };
         }
 
         plan.push({
@@ -552,19 +551,28 @@
     }
 
     const fullPlan = generateFullPlan();
-    let userProgress = JSON.parse(localStorage.getItem('animaMarathonV3')) || {
+    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonV1')) || {
       completed: {},
       logs: {}
     };
 
-    function saveState() {
-      localStorage.setItem('animaMarathonV3', JSON.stringify(userProgress));
-      render();
+    function saveState(shouldRerender = true) {
+      localStorage.setItem('gnoHalbmarathonV1', JSON.stringify(userProgress));
+      if (shouldRerender) render();
     }
 
-    // PACE CALCULATOR HELPER
-    function calculatePace(km, minutes) {
-      if (!km || !minutes || km <= 0 || minutes <= 0) return "--:--";
+    // Präzise Pace-Berechnung
+    function calculatePace(kmVal, minVal) {
+      if (!kmVal || !minVal) return "--:-- min/km";
+      
+      // Bereinigen von Kommas zu Punkten
+      const km = parseFloat(String(kmVal).replace(',', '.'));
+      const minutes = parseFloat(String(minVal).replace(',', '.'));
+
+      if (isNaN(km) || isNaN(minutes) || km <= 0 || minutes <= 0) {
+        return "--:-- min/km";
+      }
+
       const totalSec = (minutes * 60) / km;
       const m = Math.floor(totalSec / 60);
       const s = Math.round(totalSec % 60);
@@ -578,19 +586,19 @@
       if (isDone && showCelebration) {
         openBtsModal();
       }
-      saveState();
+      saveState(true);
     }
 
     function updateLog(id, field, value) {
       if (!userProgress.logs[id]) userProgress.logs[id] = {};
       userProgress.logs[id][field] = value;
-      localStorage.setItem('animaMarathonV3', JSON.stringify(userProgress));
-      
-      // Update Pace in UI
+      saveState(false); // Nicht den ganzen DOM neu rendern beim Tippen
+
+      // Live Pace-Update im UI
       const log = userProgress.logs[id];
       const paceEl = document.getElementById(`pace_${id}`);
       if (paceEl) {
-        paceEl.innerText = `Pace: ${calculatePace(parseFloat(log.km), parseFloat(log.min))}`;
+        paceEl.innerText = `Pace: ${calculatePace(log.km, log.min)}`;
       }
     }
 
@@ -606,14 +614,12 @@
       document.getElementById('bts-modal').classList.remove('active');
     }
 
-    // RENDER LOGIK (Hero Card + Accordion)
     function render() {
-      let totalRuns = 156;
+      const totalRuns = 156;
       let completedCount = 0;
       let nextRun = null;
       let nextWeekNum = 1;
 
-      // Scan progress
       for (const w of fullPlan) {
         for (const r of w.runs) {
           if (userProgress.completed[r.id]) {
@@ -631,11 +637,11 @@
       document.getElementById('progress-bar').style.width = `${pct}%`;
       document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns} Läufe`;
 
-      // Render Hero Card (Next Workout)
+      // Hero Card Render
       const heroContainer = document.getElementById('hero-card-container');
       if (nextRun) {
         const log = userProgress.logs[nextRun.id] || { km: nextRun.km, min: '', note: '' };
-        const pace = calculatePace(parseFloat(log.km || nextRun.km), parseFloat(log.min));
+        const pace = calculatePace(log.km || nextRun.km, log.min);
 
         heroContainer.innerHTML = `
           <div class="hero-card">
@@ -650,7 +656,7 @@
             <div class="log-inputs">
               <div class="input-group">
                 <label>Distanz (km)</label>
-                <input type="number" step="0.1" value="${log.km || nextRun.km}" oninput="updateLog('${nextRun.id}', 'km', this.value)">
+                <input type="number" step="0.1" value="${log.km !== undefined ? log.km : nextRun.km}" oninput="updateLog('${nextRun.id}', 'km', this.value)">
               </div>
               <div class="input-group">
                 <label>Dauer (Minuten)</label>
@@ -661,7 +667,7 @@
               </div>
               <div class="input-group input-full">
                 <label>Gefühl / Notiz</label>
-                <textarea rows="2" placeholder="Wie lief's? (z.B. Beine leicht, gutes Tempo)" oninput="updateLog('${nextRun.id}', 'note', this.value)">${log.note || ''}</textarea>
+                <textarea rows="2" placeholder="Wie lief's? (z.B. lockere Beine, gutes Wetter)" oninput="updateLog('${nextRun.id}', 'note', this.value)">${log.note || ''}</textarea>
               </div>
             </div>
           </div>
@@ -670,12 +676,12 @@
         heroContainer.innerHTML = `
           <div class="hero-card" style="text-align:center; border-color:var(--success);">
             <div class="hero-title">🎉 DU HAST ES GESCHAFFT! 🏆</div>
-            <div class="hero-desc">Alle 52 Wochen absolviert. Du bist bereit für den Marathon!</div>
+            <div class="hero-desc">Alle 52 Wochen absolviert. Bereit für den Halbmarathon!</div>
           </div>
         `;
       }
 
-      // Render 52 Weeks Accordion
+      // 52 Wochen Accordion
       const accordion = document.getElementById('weeks-accordion');
       accordion.innerHTML = '';
 
@@ -690,7 +696,7 @@
         w.runs.forEach(r => {
           const isDone = !!userProgress.completed[r.id];
           const log = userProgress.logs[r.id] || {};
-          const pace = calculatePace(parseFloat(log.km || r.km), parseFloat(log.min));
+          const pace = calculatePace(log.km || r.km, log.min);
 
           runsHTML += `
             <div class="workout-row ${isDone ? 'done' : ''}">
@@ -698,7 +704,7 @@
                 <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRun('${r.id}', true)">
                 <div class="workout-row-label">
                   <div><b>${r.name}:</b> ${r.desc}</div>
-                  ${log.min ? `<div style="font-size:0.75rem; color:var(--purple); font-weight:700; margin-top:2px;">⏱ ${log.min} Min (${pace}) ${log.note ? '• ' + log.note : ''}</div>` : ''}
+                  ${log.min ? `<div style="font-size:0.78rem; color:var(--purple); font-weight:700; margin-top:3px;">⏱ ${log.min} Min (${pace}) ${log.note ? '• ' + log.note : ''}</div>` : ''}
                 </div>
               </div>
             </div>
@@ -726,12 +732,11 @@
       el.style.display = el.style.display === 'none' ? 'flex' : 'none';
     }
 
-    // BACKUP IMPORT / EXPORT
     function exportData() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userProgress));
       const dlAnchor = document.createElement('a');
       dlAnchor.setAttribute("href", dataStr);
-      dlAnchor.setAttribute("download", `marathon_backup_${new Date().toISOString().slice(0,10)}.json`);
+      dlAnchor.setAttribute("download", `gno_halbmarathon_backup_${new Date().toISOString().slice(0,10)}.json`);
       dlAnchor.click();
     }
 
@@ -740,7 +745,7 @@
       if (input) {
         try {
           userProgress = JSON.parse(input);
-          saveState();
+          saveState(true);
           alert("Erfolgreich wiederhergestellt!");
         } catch (e) {
           alert("Fehler beim Importieren: Ungültiger Code.");
@@ -748,7 +753,6 @@
       }
     }
 
-    // Initialisierung
     render();
   </script>
 </body>
