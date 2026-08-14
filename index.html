@@ -214,10 +214,11 @@
       background: var(--purple-soft);
       color: var(--purple);
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       padding: 10px 12px;
       border-radius: 10px;
       text-align: center;
+      letter-spacing: 0.02em;
     }
 
     /* Timeline */
@@ -465,7 +466,6 @@
   </div>
 
   <script>
-    // Universelle, hochverfügbare GIFs gepaart mit K-Pop Quotes
     const btsRewards = [
       {
         gif: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif",
@@ -561,22 +561,48 @@
       if (shouldRerender) render();
     }
 
-    // Präzise Pace-Berechnung
-    function calculatePace(kmVal, minVal) {
+    // Pace-Berechnungs-Funktion
+    function formatPace(kmVal, minVal) {
       if (!kmVal || !minVal) return "--:-- min/km";
       
-      // Bereinigen von Kommas zu Punkten
       const km = parseFloat(String(kmVal).replace(',', '.'));
-      const minutes = parseFloat(String(minVal).replace(',', '.'));
+      const min = parseFloat(String(minVal).replace(',', '.'));
 
-      if (isNaN(km) || isNaN(minutes) || km <= 0 || minutes <= 0) {
+      if (isNaN(km) || isNaN(min) || km <= 0 || min <= 0) {
         return "--:-- min/km";
       }
 
-      const totalSec = (minutes * 60) / km;
+      const totalSec = (min * 60) / km;
       const m = Math.floor(totalSec / 60);
       const s = Math.round(totalSec % 60);
       return `${m}:${s < 10 ? '0' : ''}${s} min/km`;
+    }
+
+    // Live-Update Handler
+    function handleHeroInput(runId) {
+      const kmInput = document.getElementById(`input_km_${runId}`);
+      const minInput = document.getElementById(`input_min_${runId}`);
+      const noteInput = document.getElementById(`input_note_${runId}`);
+      const paceDisplay = document.getElementById(`pace_display_${runId}`);
+
+      if (!kmInput || !minInput) return;
+
+      const km = kmInput.value;
+      const min = minInput.value;
+      const note = noteInput ? noteInput.value : '';
+
+      if (!userProgress.logs[runId]) userProgress.logs[runId] = {};
+      userProgress.logs[runId].km = km;
+      userProgress.logs[runId].min = min;
+      userProgress.logs[runId].note = note;
+
+      // Im LocalStorage sichern (ohne UI Re-render)
+      localStorage.setItem('gnoHalbmarathonV1', JSON.stringify(userProgress));
+
+      // Live Pace ins Element schreiben
+      if (paceDisplay) {
+        paceDisplay.innerText = `Pace: ${formatPace(km, min)}`;
+      }
     }
 
     function toggleRun(id, showCelebration = false) {
@@ -587,19 +613,6 @@
         openBtsModal();
       }
       saveState(true);
-    }
-
-    function updateLog(id, field, value) {
-      if (!userProgress.logs[id]) userProgress.logs[id] = {};
-      userProgress.logs[id][field] = value;
-      saveState(false); // Nicht den ganzen DOM neu rendern beim Tippen
-
-      // Live Pace-Update im UI
-      const log = userProgress.logs[id];
-      const paceEl = document.getElementById(`pace_${id}`);
-      if (paceEl) {
-        paceEl.innerText = `Pace: ${calculatePace(log.km, log.min)}`;
-      }
     }
 
     function openBtsModal() {
@@ -631,17 +644,19 @@
         }
       }
 
-      // Progress Update
+      // Progress Bar
       const pct = Math.round((completedCount / totalRuns) * 100);
       document.getElementById('progress-percent').innerText = `${pct}% (${completedCount}/${totalRuns})`;
       document.getElementById('progress-bar').style.width = `${pct}%`;
       document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns} Läufe`;
 
-      // Hero Card Render
+      // Hero Card
       const heroContainer = document.getElementById('hero-card-container');
       if (nextRun) {
         const log = userProgress.logs[nextRun.id] || { km: nextRun.km, min: '', note: '' };
-        const pace = calculatePace(log.km || nextRun.km, log.min);
+        const initialKm = log.km !== undefined ? log.km : nextRun.km;
+        const initialMin = log.min || '';
+        const pace = formatPace(initialKm, initialMin);
 
         heroContainer.innerHTML = `
           <div class="hero-card">
@@ -656,18 +671,18 @@
             <div class="log-inputs">
               <div class="input-group">
                 <label>Distanz (km)</label>
-                <input type="number" step="0.1" value="${log.km !== undefined ? log.km : nextRun.km}" oninput="updateLog('${nextRun.id}', 'km', this.value)">
+                <input id="input_km_${nextRun.id}" type="text" inputmode="decimal" value="${initialKm}" oninput="handleHeroInput('${nextRun.id}')">
               </div>
               <div class="input-group">
                 <label>Dauer (Minuten)</label>
-                <input type="number" placeholder="z. B. 35" value="${log.min || ''}" oninput="updateLog('${nextRun.id}', 'min', this.value)">
+                <input id="input_min_${nextRun.id}" type="text" inputmode="decimal" placeholder="z. B. 35" value="${initialMin}" oninput="handleHeroInput('${nextRun.id}')">
               </div>
-              <div class="calculated-pace" id="pace_${nextRun.id}">
+              <div class="calculated-pace" id="pace_display_${nextRun.id}">
                 Pace: ${pace}
               </div>
               <div class="input-group input-full">
                 <label>Gefühl / Notiz</label>
-                <textarea rows="2" placeholder="Wie lief's? (z.B. lockere Beine, gutes Wetter)" oninput="updateLog('${nextRun.id}', 'note', this.value)">${log.note || ''}</textarea>
+                <textarea id="input_note_${nextRun.id}" rows="2" placeholder="Wie lief's? (z.B. lockere Beine, gutes Wetter)" oninput="handleHeroInput('${nextRun.id}')">${log.note || ''}</textarea>
               </div>
             </div>
           </div>
@@ -696,7 +711,7 @@
         w.runs.forEach(r => {
           const isDone = !!userProgress.completed[r.id];
           const log = userProgress.logs[r.id] || {};
-          const pace = calculatePace(log.km || r.km, log.min);
+          const pace = formatPace(log.km || r.km, log.min);
 
           runsHTML += `
             <div class="workout-row ${isDone ? 'done' : ''}">
