@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Gno Marathon">
+  <meta name="apple-mobile-web-app-title" content="Gno Halbmarathon">
   <title>Gno's Halbmarathon</title>
+  
+  <!-- Canvas Confetti Library für Belohnungseffekte -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
   <style>
     :root {
       --bg: #F2F2F7;
@@ -15,126 +19,162 @@
       --accent-soft: rgba(0, 122, 255, 0.1);
       --success: #34C759;
       --success-soft: rgba(52, 199, 89, 0.12);
-      --text: #1C1C1E;
-      --text-secondary: #8E8E93;
-      --border: #E5E5EA;
       --purple: #AF52DE;
       --purple-soft: rgba(175, 82, 222, 0.12);
-      --orange: #FF9500;
-      --orange-soft: rgba(255, 149, 0, 0.12);
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      --text: #1C1C1E;
+      --text-sec: #8E8E93;
+      --border: #E5E5EA;
+      --tab-height: 80px;
+      --radius: 18px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding: max(20px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom)) 16px;
+      line-height: 1.4;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 16px);
+      padding-left: 16px;
+      padding-right: 16px;
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 540px;
+      max-width: 500px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
     }
 
-    header {
-      padding: 8px 4px 0 4px;
-    }
-
-    .header-top {
+    /* Sticky Blur Header */
+    .app-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 6px;
+      align-items: center;
+      padding: 10px 4px 16px 4px;
     }
 
-    h1 {
-      font-size: 1.85rem;
+    .app-header h1 {
+      font-size: 1.6rem;
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: var(--text);
     }
 
     .streak-badge {
       background: var(--purple-soft);
       color: var(--purple);
       font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-weight: 800;
+      padding: 6px 12px;
       border-radius: 20px;
-      letter-spacing: -0.01em;
     }
 
-    p.subtitle {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
+    /* TAB CONTENT WRAPPER */
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.25s ease-out;
     }
 
-    /* Overall Progress Bar */
-    .progress-widget {
+    .tab-pane.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* APPLE HEALTH WEEKLY RING WIDGET */
+    .health-widget {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
       border: 1px solid var(--border);
     }
 
-    .progress-info {
+    .ring-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
       display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+      align-items: center;
+      justify-content: center;
     }
 
-    .bar-track {
-      background: #E5E5EA;
-      height: 10px;
-      border-radius: 5px;
-      overflow: hidden;
+    .ring-svg {
+      transform: rotate(-90deg);
+      width: 80px;
+      height: 80px;
     }
 
-    .bar-fill {
-      background: linear-gradient(90deg, #007AFF, #AF52DE);
-      height: 100%;
-      width: 0%;
-      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    .ring-bg {
+      fill: none;
+      stroke: var(--purple-soft);
+      stroke-width: 8;
     }
 
-    /* HERO CARD */
+    .ring-progress {
+      fill: none;
+      stroke: var(--purple);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ring-center-icon {
+      position: absolute;
+      font-size: 1.3rem;
+    }
+
+    .health-text {
+      flex: 1;
+    }
+
+    .health-text h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .health-text p {
+      font-size: 0.82rem;
+      color: var(--text-sec);
+    }
+
+    /* HERO CARD: NÄCHSTER LAUF */
     .hero-card {
-      background: linear-gradient(145deg, #ffffff, #fdfdfd);
+      background: linear-gradient(145deg, #ffffff, #fbfbfd);
       border: 2px solid var(--accent);
-      border-radius: 20px;
+      border-radius: var(--radius);
       padding: 20px;
       box-shadow: 0 8px 24px rgba(0, 122, 255, 0.08);
-      position: relative;
     }
 
-    .hero-badge {
-      display: inline-block;
+    .hero-tag {
       background: var(--accent);
-      color: #fff;
-      font-size: 0.75rem;
+      color: white;
+      font-size: 0.72rem;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       padding: 4px 10px;
-      border-radius: 12px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-block;
+      margin-bottom: 8px;
     }
 
     .hero-title {
@@ -144,21 +184,18 @@
       margin-bottom: 6px;
     }
 
-    .workout-meta-pills {
+    .pill-group {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 12px;
     }
 
-    .meta-pill {
+    .pill {
       font-size: 0.75rem;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .pill-bpm { background: #fee2e2; color: #b91c1c; }
@@ -167,15 +204,15 @@
     .hero-desc {
       background: var(--bg);
       border-left: 3px solid var(--accent);
-      padding: 10px 12px;
-      border-radius: 6px;
+      padding: 12px;
+      border-radius: 8px;
       font-size: 0.88rem;
       color: #334155;
       margin-bottom: 16px;
       line-height: 1.4;
     }
 
-    .btn-complete-hero {
+    .btn-complete {
       width: 100%;
       background: var(--accent);
       color: #fff;
@@ -185,15 +222,15 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
     }
 
-    /* Log Inputs */
-    .log-inputs {
+    /* INPUTS & PACE */
+    .log-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -202,99 +239,96 @@
       border-top: 1px solid var(--border);
     }
 
-    .input-group {
+    .input-box {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .input-group label {
-      font-size: 0.75rem;
+    .input-box label {
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: var(--text-sec);
       text-transform: uppercase;
     }
 
-    .input-group input, .input-group textarea {
+    .input-box input, .input-box textarea {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       font-size: 0.9rem;
-      color: var(--text);
       font-weight: 600;
+      color: var(--text);
       outline: none;
       width: 100%;
     }
 
-    .input-group input:focus, .input-group textarea:focus {
-      border-color: var(--accent);
-      background: #fff;
-    }
+    .input-full { grid-column: span 2; }
 
-    .input-full {
-      grid-column: span 2;
-    }
-
-    .calculated-pace {
+    .pace-badge {
       grid-column: span 2;
       background: var(--purple-soft);
       color: var(--purple);
       font-weight: 800;
-      font-size: 0.95rem;
-      padding: 10px 12px;
+      font-size: 0.9rem;
+      padding: 10px;
       border-radius: 10px;
       text-align: center;
-      letter-spacing: 0.02em;
     }
 
-    /* Timeline */
-    .section-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 6px;
+    /* PHASE FILTER TABS (TAB 2) */
+    .phase-filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
     }
 
+    .phase-filter-bar::-webkit-scrollbar { display: none; }
+
+    .phase-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .phase-btn.active {
+      background: var(--text);
+      color: white;
+      border-color: var(--text);
+    }
+
+    /* WEEK CARDS (TAB 2) */
     .week-card {
       background: var(--card);
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
       overflow: hidden;
+      margin-bottom: 10px;
     }
 
     .week-header {
-      padding: 14px 18px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      background: var(--card);
       font-weight: 700;
       font-size: 0.95rem;
     }
 
-    .week-header.completed-week {
-      background: var(--success-soft);
-    }
+    .week-header.done { background: var(--success-soft); }
 
-    .week-header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .phase-tag {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text-secondary);
-    }
-
-    .week-body {
+    .week-content {
       padding: 0 16px 14px 16px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -302,84 +336,136 @@
       gap: 10px;
     }
 
-    .workout-row {
+    .workout-item {
       background: var(--bg);
-      border-radius: 12px;
       padding: 12px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .workout-row.done {
-      border: 1px solid rgba(52, 199, 89, 0.3);
-      background: #fcfdfc;
-    }
-
-    .workout-row-top {
+    .workout-item-top {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      cursor: pointer;
+      gap: 10px;
     }
 
-    .workout-row input[type="checkbox"] {
+    .workout-item input[type="checkbox"] {
       width: 22px;
       height: 22px;
       accent-color: var(--success);
-      cursor: pointer;
       margin-top: 2px;
     }
 
-    .workout-row-label {
-      flex: 1;
+    /* LOGBUCH & TROPHÄEN (TAB 3) */
+    .stats-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
     }
 
-    .run-title-row {
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .log-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .run-name {
-      font-size: 0.9rem;
+    .log-entry-left h4 {
+      font-size: 0.95rem;
       font-weight: 700;
     }
 
-    .run-detail-desc {
+    .log-entry-left p {
+      font-size: 0.8rem;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    .log-entry-badge {
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-weight: 800;
       font-size: 0.82rem;
-      color: #475569;
-      margin-top: 3px;
-      line-height: 1.35;
+      padding: 4px 10px;
+      border-radius: 8px;
     }
 
-    .details-toggle-btn {
-      font-size: 0.75rem;
+    /* NATIVE IOS BOTTOM TAB BAR */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--tab-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 900;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-sec);
+      font-size: 0.72rem;
       font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      padding: 8px 0;
+    }
+
+    .tab-item.active {
       color: var(--accent);
-      margin-top: 4px;
-      display: inline-block;
     }
 
-    /* Inline Detail View inside Accordion */
-    .row-detail-box {
-      margin-top: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      display: none;
-    }
-
-    .row-detail-box.open {
-      display: block;
+    .tab-icon {
+      font-size: 1.35rem;
     }
 
     /* MODAL POPUP */
     .modal-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      top: 0; left: 0; width: 100vw; height: 100vh;
       background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -390,14 +476,12 @@
       padding: 20px;
     }
 
-    .modal-overlay.active {
-      display: flex;
-    }
+    .modal-overlay.active { display: flex; }
 
     .bts-modal {
       background: var(--card);
       width: 100%;
-      max-width: 360px;
+      max-width: 350px;
       border-radius: 24px;
       padding: 22px;
       text-align: center;
@@ -412,32 +496,17 @@
 
     .bts-gif-container {
       width: 100%;
-      height: 200px;
+      height: 180px;
       border-radius: 14px;
       overflow: hidden;
       margin: 14px 0;
-      background: #111;
+      background: #000;
     }
 
-    .bts-gif-container img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .bts-gif-container img { width: 100%; height: 100%; object-fit: cover; }
 
-    .bts-quote {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--purple);
-      margin-bottom: 4px;
-    }
-
-    .bts-subquote {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-    }
+    .bts-quote { font-size: 1.1rem; font-weight: 800; color: var(--purple); margin-bottom: 4px; }
+    .bts-subquote { font-size: 0.85rem; color: var(--text-sec); margin-bottom: 14px; }
 
     .btn-bts-close {
       background: var(--purple);
@@ -450,75 +519,105 @@
       width: 100%;
       cursor: pointer;
     }
-
-    /* Backup */
-    .backup-section {
-      margin-top: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-backup {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <header>
-      <div class="header-top">
-        <h1>Gno's Halbmarathon 🏃‍♀️</h1>
-        <span class="streak-badge" id="streak-badge">💜 0/156 Läufe</span>
+    <header class="app-header">
+      <div>
+        <h1>Gno's Halbmarathon</h1>
+        <p style="font-size:0.85rem; color:var(--text-sec);">Roadmap ins Ziel • 52 Wochen</p>
       </div>
-      <p class="subtitle">Wissenschaftlicher 52-Wochen Plan • 3 Läufe / Woche</p>
+      <span class="streak-badge" id="streak-badge">💜 0/156</span>
     </header>
 
-    <div class="progress-widget">
-      <div class="progress-info">
-        <span>GESAMTFORTSCHRITT</span>
-        <span id="progress-percent">0%</span>
+    <!-- ================= TAB 1: HEUTE ================= -->
+    <div id="tab-today" class="tab-pane active">
+      
+      <!-- Apple Health Style Activity Ring -->
+      <div class="health-widget">
+        <div class="ring-container">
+          <svg class="ring-svg" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="35" />
+            <circle class="ring-progress" id="week-ring-circle" cx="40" cy="40" r="35" />
+          </svg>
+          <span class="ring-center-icon">🏃‍♀️</span>
+        </div>
+        <div class="health-text">
+          <h3 id="ring-week-title">Woche 1</h3>
+          <p id="ring-week-desc">0 von 3 Läufen absolviert</p>
+        </div>
       </div>
-      <div class="bar-track">
-        <div class="bar-fill" id="progress-bar"></div>
-      </div>
+
+      <!-- Hero Card: Nächste Einheit -->
+      <div id="hero-card-container"></div>
     </div>
 
-    <!-- HERO CARD (Nächster Lauf) -->
-    <div id="hero-card-container"></div>
+    <!-- ================= TAB 2: TRAININGSPLAN ================= -->
+    <div id="tab-plan" class="tab-pane">
+      <div class="phase-filter-bar">
+        <button class="phase-btn active" onclick="filterPhase(0)">Alle 52 W</button>
+        <button class="phase-btn" onclick="filterPhase(1)">P1: Gewöhnung</button>
+        <button class="phase-btn" onclick="filterPhase(2)">P2: Ausdauer</button>
+        <button class="phase-btn" onclick="filterPhase(3)">P3: Spezifisch</button>
+        <button class="phase-btn" onclick="filterPhase(4)">P4: Race</button>
+      </div>
 
-    <!-- 52 WOCHEN TIMELINE -->
-    <h2 class="section-title">Trainingsplan (52 Wochen)</h2>
-    <div id="weeks-accordion" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div id="weeks-accordion"></div>
+    </div>
 
-    <!-- BACKUP -->
-    <div class="backup-section">
-      <div style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);">DATENSICHERUNG (BACKUP)</div>
-      <p style="font-size:0.8rem; color:var(--text-secondary);">Sichere deine Zeiten & Notizen als JSON-Text, damit dein Fortschritt nie verloren geht.</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn-backup" onclick="exportData()">💾 Exportieren</button>
-        <button class="btn-backup" onclick="importData()">📥 Wiederherstellen</button>
+    <!-- ================= TAB 3: LOGBUCH & PROFIL ================= -->
+    <div id="tab-log" class="tab-pane">
+      <!-- Quick Stats -->
+      <div class="stats-card-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total-km">0</div>
+          <div class="stat-lbl">Gesamt KM</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total-runs">0</div>
+          <div class="stat-lbl">Läufe</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total-hours">0h</div>
+          <div class="stat-lbl">Zeit</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.1rem; font-weight:800; margin-top:8px;">Abgeschlossene Einheiten</h3>
+      <div class="log-feed" id="completed-log-feed">
+        <!-- Dynamisch befüllt mit allen erledigten Läufen -->
+      </div>
+
+      <!-- Datensicherung -->
+      <div style="background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-top:8px;">
+        <div style="font-size:0.85rem; font-weight:700; color:var(--text-sec); margin-bottom:8px;">DATENSICHERUNG (BACKUP)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button style="padding:10px; border:1px solid var(--border); border-radius:10px; background:#fff; font-weight:700; font-size:0.85rem;" onclick="exportData()">💾 Exportieren</button>
+          <button style="padding:10px; border:1px solid var(--border); border-radius:10px; background:#fff; font-weight:700; font-size:0.85rem;" onclick="importData()">📥 Importieren</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- CELEBRATION MODAL -->
+  <!-- NATIVE IOS BOTTOM TAB BAR -->
+  <nav class="tab-bar">
+    <div class="tab-item active" id="btn-tab-today" onclick="switchTab('today')">
+      <span class="tab-icon">⚡️</span>
+      <span>Heute</span>
+    </div>
+    <div class="tab-item" id="btn-tab-plan" onclick="switchTab('plan')">
+      <span class="tab-icon">📅</span>
+      <span>Plan</span>
+    </div>
+    <div class="tab-item" id="btn-tab-log" onclick="switchTab('log')">
+      <span class="tab-icon">🏆</span>
+      <span>Logbuch</span>
+    </div>
+  </nav>
+
+  <!-- BTS POPUP MODAL -->
   <div class="modal-overlay" id="bts-modal">
     <div class="bts-modal">
       <div class="bts-quote" id="bts-quote">„Smooth like butter!“ 🧈</div>
@@ -532,129 +631,90 @@
 
   <script>
     const btsRewards = [
-      {
-        gif: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif",
-        quote: "„Smooth like butter!“ 🧈",
-        sub: "Jungkook applaudiert deiner Ausdauer!"
-      },
-      {
-        gif: "https://media.giphy.com/media/yoJC2GnSClbPOkV0eA/giphy.gif",
-        quote: "„You got the best of me!“ ✨",
-        sub: "Stark durchgezogen, Gno! Weiter so."
-      },
-      {
-        gif: "https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif",
-        quote: "„Teamwork makes the dream work!“ 💜",
-        sub: "RM & Jimin sind stolz auf diesen Lauf!"
-      },
-      {
-        gif: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif",
-        quote: "„Run bulletproof run, yeah you gotta run!“ 🏃‍♀️",
-        sub: "Ein großer Schritt näher ans Ziel!"
-      },
-      {
-        gif: "https://media.giphy.com/media/chzz1FQgqhytWRWbp3/giphy.gif",
-        quote: "„Permission to Dance (and Run)!“ 💃",
-        sub: "Absolute Spitzenklasse heute!"
-      }
+      { gif: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif", quote: "„Smooth like butter!“ 🧈", sub: "Jungkook applaudiert deiner Ausdauer!" },
+      { gif: "https://media.giphy.com/media/yoJC2GnSClbPOkV0eA/giphy.gif", quote: "„You got the best of me!“ ✨", sub: "Stark durchgezogen, Gno! Weiter so." },
+      { gif: "https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif", quote: "„Teamwork makes the dream work!“ 💜", sub: "RM & Jimin sind stolz auf diesen Lauf!" },
+      { gif: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif", quote: "„Run bulletproof run, yeah you gotta run!“ 🏃‍♀️", sub: "Ein großer Schritt näher ans Ziel!" },
+      { gif: "https://media.giphy.com/media/chzz1FQgqhytWRWbp3/giphy.gif", quote: "„Permission to Dance (and Run)!“ 💃", sub: "Absolute Spitzenklasse heute!" }
     ];
 
-    // Wissenschaftlich fundierter 52-Wochen-Plan für komplette Neueinsteiger
     function generateFullPlan() {
       const plan = [];
       for (let w = 1; w <= 52; w++) {
-        let phase = 1;
-        let phaseName = "Phase 1: Gewöhnung (Gehen/Laufen)";
-        let l1, l2, l3;
+        let phase = 1, phaseName = "Phase 1: Gewöhnung", l1, l2, l3;
 
         if (w <= 4) {
-          // Wochen 1–4: Sanfter Einstieg (Galloway-Methode)
-          phase = 1;
-          phaseName = "Phase 1: Gewöhnung (Gehen/Laufen)";
-          l1 = { name: "Lauf 1 (Dienstag)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 6x [1,5 Min lockeres Traben / 1,5 Min zügiges Gehen] • 5 Min Gehen", km: null, defaultMin: 28 };
-          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 5x [2 Min lockeres Traben / 1 Min Gehen] • 5 Min Gehen", km: null, defaultMin: 25 };
-          l3 = { name: "Lauf 3 (Sonntag)", type: "intervall", bpm: "120–135 BPM (Zone 1-2)", desc: "5 Min Gehen • 7x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen (Insgesamt 31 Min)", km: null, defaultMin: 31 };
+          phase = 1; phaseName = "Phase 1: Gewöhnung";
+          l1 = { name: "Lauf 1 (Di)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 6x [1,5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen", km: 3.0, defaultMin: 28 };
+          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 5x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen", km: 3.0, defaultMin: 25 };
+          l3 = { name: "Lauf 3 (So)", type: "intervall", bpm: "120–135 BPM (Zone 1-2)", desc: "5 Min Gehen • 7x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen", km: 3.5, defaultMin: 31 };
         } else if (w <= 8) {
-          // Wochen 5–8: Aufbau der Trab-Intervalle
-          phase = 1;
-          phaseName = "Phase 1: Trab-Intervalle ausbauen";
-          l1 = { name: "Lauf 1 (Dienstag)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 5x [3 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: null, defaultMin: 28 };
-          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 4x [4 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: null, defaultMin: 28 };
-          l3 = { name: "Lauf 3 (Sonntag)", type: "intervall", bpm: "125–138 BPM (Zone 2)", desc: "5 Min Gehen • 4x [5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen", km: null, defaultMin: 36 };
+          phase = 1; phaseName = "Phase 1: Trab-Intervalle";
+          l1 = { name: "Lauf 1 (Di)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 5x [3 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: 3.5, defaultMin: 28 };
+          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 4x [4 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: 3.8, defaultMin: 28 };
+          l3 = { name: "Lauf 3 (So)", type: "intervall", bpm: "125–138 BPM (Zone 2)", desc: "5 Min Gehen • 4x [5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen", km: 4.5, defaultMin: 36 };
         } else if (w <= 12) {
-          // Wochen 9–12: Übergang zu den ersten kontinuierlichen Dauerläufen
-          phase = 1;
-          phaseName = "Phase 1: Erste kontinuierliche Dauerläufe";
-          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "25–30 Min durchgehend locker traben (Sprechtempo)", km: 3.5, defaultMin: 28 };
-          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "140–155 BPM (Zone 3)", desc: "10 Min Einlaufen • 4x [2 Min zügig / 2 Min Gehen] • 5 Min Auslaufen", km: null, defaultMin: 31 };
-          l3 = { name: "Lauf 3 (Sonntag)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: "5–6 km Langsamer Dauerlauf am Stück (ohne Gehpausen)", km: 5.5, defaultMin: 45 };
+          phase = 1; phaseName = "Phase 1: Erste Dauerläufe";
+          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "25–30 Min durchgehend locker traben (Sprechtempo)", km: 3.5, defaultMin: 28 };
+          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "140–155 BPM (Zone 3)", desc: "10 Min Einlaufen • 4x [2 Min zügig / 2 Min Gehen] • 5 Min Auslaufen", km: 4.0, defaultMin: 31 };
+          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: "5–6 km Langsamer Dauerlauf am Stück (ohne Gehpausen)", km: 5.5, defaultMin: 45 };
         } else if (w <= 24) {
-          // Wochen 13–24: Phase 2 Grundlagenausdauer & 1. Test-Halbmarathon
-          phase = 2;
-          phaseName = "Phase 2: Ausdauer-Erweiterung";
+          phase = 2; phaseName = "Phase 2: Ausdauer-Aufbau";
           const dLong = Math.min(21.1, 8 + (w - 12) * 1.1);
-          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "40–45 Min Lockere Grundlagenausdauer", km: 5.5, defaultMin: 40 };
-          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "150–165 BPM (Zone 4)", desc: "10 Min Aufwärmen • 5x 500m Flott (Puls hoch) mit 2 Min Gehpause • 10 Min Auslaufen", km: 5.0, defaultMin: 35 };
-          l3 = { name: "Lauf 3 (Sonntag - Long Run)", type: "dauerlauf", bpm: "125–138 BPM (Zone 2)", desc: w === 24 ? "21,1 km Halbmarathon-Testlauf (Gels & Trinken testen) 🎉" : `${dLong.toFixed(1)} km Sehr langsamer Dauerlauf`, km: w === 24 ? 21.1 : parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.5) };
+          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "40–45 Min Lockere Grundlagenausdauer", km: 5.5, defaultMin: 40 };
+          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "150–165 BPM (Zone 4)", desc: "10 Min Aufwärmen • 5x 500m Flott mit 2 Min Gehpause • 10 Min Auslaufen", km: 5.0, defaultMin: 35 };
+          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: "125–138 BPM (Zone 2)", desc: w === 24 ? "21,1 km Halbmarathon-Testlauf 🎉" : `${dLong.toFixed(1)} km Sehr langsamer Dauerlauf`, km: w === 24 ? 21.1 : parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.5) };
         } else if (w <= 36) {
-          // Wochen 25–36: Phase 3 Spezifische Halbmarathon-Form
-          phase = 3;
-          phaseName = "Phase 3: Spezifische Ausdauer";
+          phase = 3; phaseName = "Phase 3: Spezifische Ausdauer";
           const dLong = Math.min(21.1, 14 + (w - 24) * 0.6);
-          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "50 Min Ruhiger Grundlagenlauf", km: 7.0, defaultMin: 50 };
-          l2 = { name: "Lauf 2 (Donnerstag)", type: "dauerlauf", bpm: "148–160 BPM (Zone 3-4)", desc: "45 Min Tempolauf / Fahrtspiel mit variabler Geschwindigkeit", km: 6.5, defaultMin: 45 };
-          l3 = { name: "Lauf 3 (Sonntag - Long Run)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: `${dLong.toFixed(1)} km Langer Vorbereitungslauf`, km: parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.2) };
+          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "50 Min Ruhiger Grundlagenlauf", km: 7.0, defaultMin: 50 };
+          l2 = { name: "Lauf 2 (Do)", type: "dauerlauf", bpm: "148–160 BPM (Zone 3-4)", desc: "45 Min Tempolauf mit variabler Pace", km: 6.5, defaultMin: 45 };
+          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: `${dLong.toFixed(1)} km Langer Vorbereitungslauf`, km: parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.2) };
         } else {
-          // Wochen 37–52: Phase 4 Wettkampf-Peak & Tapering
-          phase = 4;
-          phaseName = "Phase 4: Finale Form & Race";
+          phase = 4; phaseName = "Phase 4: Finale Form & Race";
           let dLong = 18;
           if (w >= 40 && w <= 46) dLong = 20;
           else if (w <= 49) dLong = 14;
           else if (w <= 51) dLong = 10;
           else dLong = 21.1;
 
-          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "128–142 BPM (Zone 2)", desc: w === 52 ? "20 Min Ganz lockeres Beineausschütteln" : "45 Min Lockerer Dauerlauf", km: w === 52 ? 2.5 : 6.0, defaultMin: w === 52 ? 20 : 45 };
-          l2 = { name: "Lauf 2 (Donnerstag)", type: "dauerlauf", bpm: "135–150 BPM (Zone 2-3)", desc: w === 52 ? "15 Min Shakeout mit 3 kurzen Steigerungen" : "40 Min Locker mit 4 kurzen Steigerungen", km: w === 52 ? 2.0 : 5.5, defaultMin: w === 52 ? 15 : 40 };
-          l3 = { name: "Lauf 3 (Sonntag)", type: "dauerlauf", bpm: w === 52 ? "145–160 BPM (Wettkampf)" : "125–138 BPM (Zone 2)", desc: w === 52 ? "🏁 DER WETTKAMPFTAG: 21,1 km INS ZIEL! 🥇🎉" : `${dLong} km Ausdauerlauf`, km: dLong, defaultMin: Math.round(dLong * 7) };
+          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "128–142 BPM (Zone 2)", desc: w === 52 ? "20 Min Beine lockern" : "45 Min Lockerer Dauerlauf", km: w === 52 ? 2.5 : 6.0, defaultMin: w === 52 ? 20 : 45 };
+          l2 = { name: "Lauf 2 (Do)", type: "dauerlauf", bpm: "135–150 BPM (Zone 2-3)", desc: w === 52 ? "15 Min Shakeout mit 3 Steigerungen" : "40 Min Locker mit Steigerungen", km: w === 52 ? 2.0 : 5.5, defaultMin: w === 52 ? 15 : 40 };
+          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: w === 52 ? "145–160 BPM (Wettkampf)" : "125–138 BPM (Zone 2)", desc: w === 52 ? "🏁 WETTKAMPFTAG: 21,1 km INS ZIEL! 🥇🎉" : `${dLong} km Ausdauerlauf`, km: dLong, defaultMin: Math.round(dLong * 7) };
         }
 
-        plan.push({
-          weekNum: w,
-          phase: phase,
-          phaseName: phaseName,
-          runs: [
-            { id: `w${w}_r1`, ...l1 },
-            { id: `w${w}_r2`, ...l2 },
-            { id: `w${w}_r3`, ...l3 }
-          ]
-        });
+        plan.push({ weekNum: w, phase: phase, phaseName: phaseName, runs: [ { id: `w${w}_r1`, ...l1 }, { id: `w${w}_r2`, ...l2 }, { id: `w${w}_r3`, ...l3 } ] });
       }
       return plan;
     }
 
     const fullPlan = generateFullPlan();
-    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonV2')) || {
-      completed: {},
-      logs: {}
-    };
+    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonV3')) || { completed: {}, logs: {} };
+    let selectedPhaseFilter = 0;
 
     function saveState(shouldRerender = true) {
-      localStorage.setItem('gnoHalbmarathonV2', JSON.stringify(userProgress));
+      localStorage.setItem('gnoHalbmarathonV3', JSON.stringify(userProgress));
       if (shouldRerender) render();
     }
 
-    // Präzise Pace-Berechnung
     function formatPace(kmVal, minVal) {
       if (!kmVal || !minVal) return "--:-- min/km";
       const km = parseFloat(String(kmVal).replace(',', '.'));
       const min = parseFloat(String(minVal).replace(',', '.'));
       if (isNaN(km) || isNaN(min) || km <= 0 || min <= 0) return "--:-- min/km";
-
       const totalSec = (min * 60) / km;
       const m = Math.floor(totalSec / 60);
       const s = Math.round(totalSec % 60);
       return `${m}:${s < 10 ? '0' : ''}${s} min/km`;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.getElementById(`btn-tab-${tabId}`).classList.add('active');
+      window.scrollTo(0, 0);
     }
 
     function toggleRun(id, showCelebration = false) {
@@ -662,6 +722,10 @@
       userProgress.completed[id] = isDone;
 
       if (isDone && showCelebration) {
+        // Confetti Burst
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        }
         openBtsModal();
       }
       saveState(true);
@@ -674,23 +738,23 @@
       const paceDisplay = document.getElementById(`pace_display_${runId}`);
 
       if (!userProgress.logs[runId]) userProgress.logs[runId] = {};
-      
       if (kmInput) userProgress.logs[runId].km = kmInput.value;
       if (minInput) userProgress.logs[runId].min = minInput.value;
       if (noteInput) userProgress.logs[runId].note = noteInput.value;
 
-      localStorage.setItem('gnoHalbmarathonV2', JSON.stringify(userProgress));
+      localStorage.setItem('gnoHalbmarathonV3', JSON.stringify(userProgress));
 
       if (paceDisplay && type === 'dauerlauf' && kmInput && minInput) {
         paceDisplay.innerText = `Pace: ${formatPace(kmInput.value, minInput.value)}`;
       }
     }
 
-    function toggleRunDetails(runId) {
-      const el = document.getElementById(`detail_box_${runId}`);
-      if (el) {
-        el.classList.toggle('open');
-      }
+    function filterPhase(phaseNum) {
+      selectedPhaseFilter = phaseNum;
+      document.querySelectorAll('.phase-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === phaseNum);
+      });
+      renderPlanTab();
     }
 
     function openBtsModal() {
@@ -709,26 +773,33 @@
       const totalRuns = 156;
       let completedCount = 0;
       let nextRun = null;
-      let nextWeekNum = 1;
+      let nextWeek = fullPlan[0];
 
+      // Berechne nächsten offenen Lauf & aktuelle Woche
       for (const w of fullPlan) {
         for (const r of w.runs) {
           if (userProgress.completed[r.id]) {
             completedCount++;
           } else if (!nextRun) {
             nextRun = { ...r, weekNum: w.weekNum, phaseName: w.phaseName };
-            nextWeekNum = w.weekNum;
+            nextWeek = w;
           }
         }
       }
 
-      // Progress Bar
-      const pct = Math.round((completedCount / totalRuns) * 100);
-      document.getElementById('progress-percent').innerText = `${pct}% (${completedCount}/${totalRuns})`;
-      document.getElementById('progress-bar').style.width = `${pct}%`;
-      document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns} Läufe`;
+      // Streak Badge Update
+      document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns}`;
 
-      // Hero Card Render
+      // Apple Health Style Weekly Ring
+      const currentWeekDoneCount = nextWeek.runs.filter(r => userProgress.completed[r.id]).length;
+      document.getElementById('ring-week-title').innerText = `Woche ${nextWeek.weekNum}`;
+      document.getElementById('ring-week-desc').innerText = `${currentWeekDoneCount} von 3 Läufen dieser Woche erledigt`;
+      
+      const circumference = 220;
+      const offset = circumference - (currentWeekDoneCount / 3) * circumference;
+      document.getElementById('week-ring-circle').style.strokeDashoffset = offset;
+
+      // HERO CARD RENDER (TAB 1)
       const heroContainer = document.getElementById('hero-card-container');
       if (nextRun) {
         const log = userProgress.logs[nextRun.id] || { km: nextRun.km || '', min: nextRun.defaultMin || '', note: '' };
@@ -737,40 +808,40 @@
 
         heroContainer.innerHTML = `
           <div class="hero-card">
-            <span class="hero-badge">⚡️ Nächste Einheit: Woche ${nextRun.weekNum}</span>
+            <span class="hero-tag">⚡️ Nächster Lauf: Woche ${nextRun.weekNum}</span>
             <div class="hero-title">${nextRun.name}</div>
             
-            <div class="workout-meta-pills">
-              <span class="meta-pill pill-bpm">❤️ ${nextRun.bpm}</span>
-              <span class="meta-pill pill-type">${isDauerlauf ? '🏃‍♀️ Dauerlauf' : '⏱ Intervall / Geh-Lauf'}</span>
+            <div class="pill-group">
+              <span class="pill pill-bpm">❤️ ${nextRun.bpm}</span>
+              <span class="pill pill-type">${isDauerlauf ? '🏃‍♀️ Dauerlauf' : '⏱ Intervall'}</span>
             </div>
 
             <div class="hero-desc">${nextRun.desc}</div>
 
-            <button class="btn-complete-hero" onclick="toggleRun('${nextRun.id}', true)">
-              <span>Einheit abschließen</span> 💜
+            <button class="btn-complete" onclick="toggleRun('${nextRun.id}', true)">
+              <span>Lauf abschließen</span> 💜
             </button>
 
-            <div class="log-inputs">
+            <div class="log-grid">
               ${isDauerlauf ? `
-                <div class="input-group">
+                <div class="input-box">
                   <label>Distanz (km)</label>
                   <input id="input_km_${nextRun.id}" type="text" inputmode="decimal" value="${log.km !== undefined ? log.km : nextRun.km}" oninput="handleWorkoutInput('${nextRun.id}', '${nextRun.type}')">
                 </div>
               ` : ''}
               
-              <div class="input-group ${!isDauerlauf ? 'input-full' : ''}">
+              <div class="input-box ${!isDauerlauf ? 'input-full' : ''}">
                 <label>Dauer (Minuten)</label>
                 <input id="input_min_${nextRun.id}" type="text" inputmode="decimal" placeholder="z. B. ${nextRun.defaultMin}" value="${log.min || nextRun.defaultMin}" oninput="handleWorkoutInput('${nextRun.id}', '${nextRun.type}')">
               </div>
 
               ${isDauerlauf ? `
-                <div class="calculated-pace" id="pace_display_${nextRun.id}">
+                <div class="pace-badge" id="pace_display_${nextRun.id}">
                   Pace: ${pace}
                 </div>
               ` : ''}
 
-              <div class="input-group input-full">
+              <div class="input-box input-full">
                 <label>Gefühl / Notiz</label>
                 <textarea id="input_note_${nextRun.id}" rows="2" placeholder="Puls stabil? Beine locker? Wie lief's?" oninput="handleWorkoutInput('${nextRun.id}', '${nextRun.type}')">${log.note || ''}</textarea>
               </div>
@@ -779,102 +850,103 @@
         `;
       } else {
         heroContainer.innerHTML = `
-          <div class="hero-card" style="text-align:center; border-color:var(--success);">
+          <div class="hero-card" style="text-align:center;">
             <div class="hero-title">🎉 DU HAST ES GESCHAFFT! 🏆</div>
-            <div class="hero-desc">Alle 52 Wochen absolviert. Bereit für den Halbmarathon!</div>
+            <div style="color:var(--text-sec); margin-top:6px;">Alle 52 Wochen absolviert. Bereit für den Halbmarathon!</div>
           </div>
         `;
       }
 
-      // 52 Wochen Accordion
+      renderPlanTab();
+      renderLogTab(completedCount);
+    }
+
+    // PLAN TAB RENDER (TAB 2)
+    function renderPlanTab() {
       const accordion = document.getElementById('weeks-accordion');
       accordion.innerHTML = '';
 
-      fullPlan.forEach(w => {
-        const isWeekDone = w.runs.every(r => userProgress.completed[r.id]);
-        const isOpen = (w.weekNum === nextWeekNum);
+      const filtered = selectedPhaseFilter === 0 
+        ? fullPlan 
+        : fullPlan.filter(w => w.phase === selectedPhaseFilter);
 
-        const weekDiv = document.createElement('div');
-        weekDiv.className = 'week-card';
+      filtered.forEach(w => {
+        const isWeekDone = w.runs.every(r => userProgress.completed[r.id]);
+        const card = document.createElement('div');
+        card.className = 'week-card';
 
         let runsHTML = '';
         w.runs.forEach(r => {
           const isDone = !!userProgress.completed[r.id];
           const log = userProgress.logs[r.id] || {};
-          const isDauerlauf = r.type === 'dauerlauf';
-          const pace = isDauerlauf ? formatPace(log.km || r.km, log.min) : null;
+          const pace = r.type === 'dauerlauf' ? formatPace(log.km || r.km, log.min) : null;
 
           runsHTML += `
-            <div class="workout-row ${isDone ? 'done' : ''}">
-              <div class="workout-row-top" onclick="toggleRunDetails('${r.id}')">
-                <input type="checkbox" ${isDone ? 'checked' : ''} onclick="event.stopPropagation();" onchange="toggleRun('${r.id}', true)">
-                <div class="workout-row-label">
-                  <div class="run-title-row">
-                    <span class="run-name">${r.name} ${isDone ? '✅' : ''}</span>
-                    <span style="font-size:0.75rem; color:var(--text-secondary);">${r.bpm.split(' ')[0]}</span>
-                  </div>
-                  <div class="run-detail-desc">${r.desc}</div>
-                  
-                  ${log.min ? `
-                    <div style="font-size:0.78rem; color:var(--purple); font-weight:700; margin-top:4px;">
-                      ⏱ ${log.min} Min ${pace && pace !== '--:-- min/km' ? `(${pace})` : ''} ${log.note ? '• ' + log.note : ''}
-                    </div>
-                  ` : ''}
-
-                  <span class="details-toggle-btn">🔍 Details / Notizen bearbeiten</span>
-                </div>
-              </div>
-
-              <!-- Ausklappbarer Detail- & Bearbeitungsbereich -->
-              <div class="row-detail-box" id="detail_box_${r.id}">
-                <div class="log-inputs" style="margin-top:0; padding-top:4px;">
-                  ${isDauerlauf ? `
-                    <div class="input-group">
-                      <label>Distanz (km)</label>
-                      <input id="input_km_${r.id}" type="text" inputmode="decimal" value="${log.km !== undefined ? log.km : (r.km || '')}" oninput="handleWorkoutInput('${r.id}', '${r.type}')">
-                    </div>
-                  ` : ''}
-                  
-                  <div class="input-group ${!isDauerlauf ? 'input-full' : ''}">
-                    <label>Dauer (Minuten)</label>
-                    <input id="input_min_${r.id}" type="text" inputmode="decimal" placeholder="z. B. ${r.defaultMin}" value="${log.min || r.defaultMin}" oninput="handleWorkoutInput('${r.id}', '${r.type}')">
-                  </div>
-
-                  ${isDauerlauf ? `
-                    <div class="calculated-pace" id="pace_display_${r.id}">
-                      Pace: ${formatPace(log.km || r.km, log.min)}
-                    </div>
-                  ` : ''}
-
-                  <div class="input-group input-full">
-                    <label>Gefühl / Notizen bearbeiten</label>
-                    <textarea id="input_note_${r.id}" rows="2" placeholder="Notizen speichern..." oninput="handleWorkoutInput('${r.id}', '${r.type}')">${log.note || ''}</textarea>
-                  </div>
+            <div class="workout-item">
+              <div class="workout-item-top">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRun('${r.id}', true)">
+                <div style="flex:1;">
+                  <div style="font-weight:700; font-size:0.9rem;">${r.name} ${isDone ? '✅' : ''}</div>
+                  <div style="font-size:0.8rem; color:#475569; margin-top:2px;">${r.desc}</div>
+                  ${log.min ? `<div style="font-size:0.75rem; color:var(--purple); font-weight:700; margin-top:4px;">⏱ ${log.min} Min ${pace && pace !== '--:-- min/km' ? `(${pace})` : ''} ${log.note ? '• ' + log.note : ''}</div>` : ''}
                 </div>
               </div>
             </div>
           `;
         });
 
-        weekDiv.innerHTML = `
-          <div class="week-header ${isWeekDone ? 'completed-week' : ''}" onclick="toggleAccordion('week_body_${w.weekNum}')">
-            <div class="week-header-left">
-              <span class="phase-tag">P${w.phase}</span>
-              <span>Woche ${w.weekNum} ${isWeekDone ? '✅' : ''}</span>
-            </div>
-            <span style="font-size:0.8rem; color:var(--text-secondary);">${isOpen ? '▲' : '▼'}</span>
+        card.innerHTML = `
+          <div class="week-header ${isWeekDone ? 'done' : ''}" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'flex' : 'none'">
+            <span>Woche ${w.weekNum} <small style="color:var(--text-sec); font-weight:400;">(${w.phaseName.split(':')[0]})</small></span>
+            <span>${isWeekDone ? '✅' : '▼'}</span>
           </div>
-          <div class="week-body" id="week_body_${w.weekNum}" style="display: ${isOpen ? 'flex' : 'none'};">
+          <div class="week-content" style="display:none;">
             ${runsHTML}
           </div>
         `;
-        accordion.appendChild(weekDiv);
+        accordion.appendChild(card);
       });
     }
 
-    function toggleAccordion(id) {
-      const el = document.getElementById(id);
-      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    // LOGBUCH & STATS RENDER (TAB 3)
+    function renderLogTab(completedCount) {
+      let totalKm = 0;
+      let totalMin = 0;
+      const feed = document.getElementById('completed-log-feed');
+      feed.innerHTML = '';
+
+      fullPlan.forEach(w => {
+        w.runs.forEach(r => {
+          if (userProgress.completed[r.id]) {
+            const log = userProgress.logs[r.id] || {};
+            const km = parseFloat(log.km || r.km || 0);
+            const min = parseFloat(log.min || r.defaultMin || 0);
+            totalKm += km;
+            totalMin += min;
+
+            const pace = r.type === 'dauerlauf' ? formatPace(km, min) : 'Intervall';
+
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+              <div class="log-entry-left">
+                <h4>Woche ${w.weekNum}: ${r.name}</h4>
+                <p>⏱ ${min} Min ${km ? `• ${km} km` : ''} ${log.note ? `• <i>"${log.note}"</i>` : ''}</p>
+              </div>
+              <span class="log-entry-badge">${pace}</span>
+            `;
+            feed.prepend(entry);
+          }
+        });
+      });
+
+      document.getElementById('stat-total-km').innerText = totalKm.toFixed(1);
+      document.getElementById('stat-total-runs').innerText = completedCount;
+      document.getElementById('stat-total-hours').innerText = (totalMin / 60).toFixed(1) + 'h';
+
+      if (completedCount === 0) {
+        feed.innerHTML = `<p style="text-align:center; color:var(--text-sec); font-size:0.9rem; padding:20px 0;">Noch keine Läufe abgeschlossen. Dein erstes Workout wartet in Tab "Heute"! 💜</p>`;
+      }
     }
 
     function exportData() {
