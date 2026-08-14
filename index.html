@@ -20,6 +20,8 @@
       --border: #E5E5EA;
       --purple: #AF52DE;
       --purple-soft: rgba(175, 82, 222, 0.12);
+      --orange: #FF9500;
+      --orange-soft: rgba(255, 149, 0, 0.12);
       --radius: 16px;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     }
@@ -132,20 +134,45 @@
       letter-spacing: 0.05em;
       padding: 4px 10px;
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .hero-title {
       font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
+    .workout-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .meta-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-bpm { background: #fee2e2; color: #b91c1c; }
+    .pill-type { background: #e0e7ff; color: #3730a3; }
+
     .hero-desc {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #334155;
       margin-bottom: 16px;
+      line-height: 1.4;
     }
 
     .btn-complete-hero {
@@ -284,10 +311,16 @@
       gap: 8px;
     }
 
+    .workout-row.done {
+      border: 1px solid rgba(52, 199, 89, 0.3);
+      background: #fcfdfc;
+    }
+
     .workout-row-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
+      cursor: pointer;
     }
 
     .workout-row input[type="checkbox"] {
@@ -295,17 +328,49 @@
       height: 22px;
       accent-color: var(--success);
       cursor: pointer;
+      margin-top: 2px;
     }
 
     .workout-row-label {
       flex: 1;
-      font-size: 0.9rem;
-      font-weight: 600;
     }
 
-    .workout-row.done .workout-row-label {
-      text-decoration: line-through;
-      color: var(--text-secondary);
+    .run-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .run-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .run-detail-desc {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .details-toggle-btn {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    /* Inline Detail View inside Accordion */
+    .row-detail-box {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .row-detail-box.open {
+      display: block;
     }
 
     /* MODAL POPUP */
@@ -422,7 +487,7 @@
         <h1>Gno's Halbmarathon 🏃‍♀️</h1>
         <span class="streak-badge" id="streak-badge">💜 0/156 Läufe</span>
       </div>
-      <p class="subtitle">52 Wochen. 3 Läufe pro Woche. Ins Ziel!</p>
+      <p class="subtitle">Wissenschaftlicher 52-Wochen Plan • 3 Läufe / Woche</p>
     </header>
 
     <div class="progress-widget">
@@ -435,17 +500,17 @@
       </div>
     </div>
 
-    <!-- HERO CARD -->
+    <!-- HERO CARD (Nächster Lauf) -->
     <div id="hero-card-container"></div>
 
-    <!-- 52 WOCHEN -->
+    <!-- 52 WOCHEN TIMELINE -->
     <h2 class="section-title">Trainingsplan (52 Wochen)</h2>
     <div id="weeks-accordion" style="display:flex; flex-direction:column; gap:12px;"></div>
 
     <!-- BACKUP -->
     <div class="backup-section">
       <div style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);">DATENSICHERUNG (BACKUP)</div>
-      <p style="font-size:0.8rem; color:var(--text-secondary);">Sichere deine Zeiten & Notizen, damit dein Fortschritt nie verloren geht.</p>
+      <p style="font-size:0.8rem; color:var(--text-secondary);">Sichere deine Zeiten & Notizen als JSON-Text, damit dein Fortschritt nie verloren geht.</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn-backup" onclick="exportData()">💾 Exportieren</button>
         <button class="btn-backup" onclick="importData()">📥 Wiederherstellen</button>
@@ -494,46 +559,64 @@
       }
     ];
 
+    // Wissenschaftlich fundierter 52-Wochen-Plan für komplette Neueinsteiger
     function generateFullPlan() {
       const plan = [];
       for (let w = 1; w <= 52; w++) {
         let phase = 1;
-        let phaseName = "Phase 1: Gewöhnung";
+        let phaseName = "Phase 1: Gewöhnung (Gehen/Laufen)";
         let l1, l2, l3;
 
-        if (w <= 12) {
+        if (w <= 4) {
+          // Wochen 1–4: Sanfter Einstieg (Galloway-Methode)
           phase = 1;
-          phaseName = "Phase 1: Gewöhnung";
-          const dLong = Math.min(10, 4 + Math.floor(w / 2));
-          l1 = { name: "Lauf 1 (Dienstag)", desc: "30–35 Min Lockerer Dauerlauf", km: 4 };
-          l2 = { name: "Lauf 2 (Donnerstag)", desc: "30 Min Intervalle / Geh-Lauf-Wechsel", km: 4 };
-          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: `${dLong} km Langsamer Dauerlauf`, km: dLong };
+          phaseName = "Phase 1: Gewöhnung (Gehen/Laufen)";
+          l1 = { name: "Lauf 1 (Dienstag)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 6x [1,5 Min lockeres Traben / 1,5 Min zügiges Gehen] • 5 Min Gehen", km: null, defaultMin: 28 };
+          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 5x [2 Min lockeres Traben / 1 Min Gehen] • 5 Min Gehen", km: null, defaultMin: 25 };
+          l3 = { name: "Lauf 3 (Sonntag)", type: "intervall", bpm: "120–135 BPM (Zone 1-2)", desc: "5 Min Gehen • 7x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen (Insgesamt 31 Min)", km: null, defaultMin: 31 };
+        } else if (w <= 8) {
+          // Wochen 5–8: Aufbau der Trab-Intervalle
+          phase = 1;
+          phaseName = "Phase 1: Trab-Intervalle ausbauen";
+          l1 = { name: "Lauf 1 (Dienstag)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 5x [3 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: null, defaultMin: 28 };
+          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 4x [4 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: null, defaultMin: 28 };
+          l3 = { name: "Lauf 3 (Sonntag)", type: "intervall", bpm: "125–138 BPM (Zone 2)", desc: "5 Min Gehen • 4x [5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen", km: null, defaultMin: 36 };
+        } else if (w <= 12) {
+          // Wochen 9–12: Übergang zu den ersten kontinuierlichen Dauerläufen
+          phase = 1;
+          phaseName = "Phase 1: Erste kontinuierliche Dauerläufe";
+          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "25–30 Min durchgehend locker traben (Sprechtempo)", km: 3.5, defaultMin: 28 };
+          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "140–155 BPM (Zone 3)", desc: "10 Min Einlaufen • 4x [2 Min zügig / 2 Min Gehen] • 5 Min Auslaufen", km: null, defaultMin: 31 };
+          l3 = { name: "Lauf 3 (Sonntag)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: "5–6 km Langsamer Dauerlauf am Stück (ohne Gehpausen)", km: 5.5, defaultMin: 45 };
         } else if (w <= 24) {
+          // Wochen 13–24: Phase 2 Grundlagenausdauer & 1. Test-Halbmarathon
           phase = 2;
-          phaseName = "Phase 2: Ausdauer-Aufbau";
-          const dLong = Math.min(21.1, 10 + (w - 12));
-          l1 = { name: "Lauf 1 (Dienstag)", desc: "40–45 Min Lockerer Lauf", km: 6 };
-          l2 = { name: "Lauf 2 (Donnerstag)", desc: "40 Min Fahrtspiel (Tempowechsel)", km: 6 };
-          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: w === 24 ? "21,1 km Halbmarathon-Test! 🎉" : `${dLong} km Langer Dauerlauf`, km: w === 24 ? 21.1 : dLong };
+          phaseName = "Phase 2: Ausdauer-Erweiterung";
+          const dLong = Math.min(21.1, 8 + (w - 12) * 1.1);
+          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "40–45 Min Lockere Grundlagenausdauer", km: 5.5, defaultMin: 40 };
+          l2 = { name: "Lauf 2 (Donnerstag)", type: "intervall", bpm: "150–165 BPM (Zone 4)", desc: "10 Min Aufwärmen • 5x 500m Flott (Puls hoch) mit 2 Min Gehpause • 10 Min Auslaufen", km: 5.0, defaultMin: 35 };
+          l3 = { name: "Lauf 3 (Sonntag - Long Run)", type: "dauerlauf", bpm: "125–138 BPM (Zone 2)", desc: w === 24 ? "21,1 km Halbmarathon-Testlauf (Gels & Trinken testen) 🎉" : `${dLong.toFixed(1)} km Sehr langsamer Dauerlauf`, km: w === 24 ? 21.1 : parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.5) };
         } else if (w <= 36) {
+          // Wochen 25–36: Phase 3 Spezifische Halbmarathon-Form
           phase = 3;
           phaseName = "Phase 3: Spezifische Ausdauer";
-          const dLong = Math.min(21.1, 14 + Math.floor((w - 24) * 0.6));
-          l1 = { name: "Lauf 1 (Dienstag)", desc: "50 Min Grundlagenausdauer", km: 7 };
-          l2 = { name: "Lauf 2 (Donnerstag)", desc: "45 Min Zügiger Tempolauf", km: 7 };
-          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: `${dLong} km Ausdauerlauf`, km: dLong };
+          const dLong = Math.min(21.1, 14 + (w - 24) * 0.6);
+          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "50 Min Ruhiger Grundlagenlauf", km: 7.0, defaultMin: 50 };
+          l2 = { name: "Lauf 2 (Donnerstag)", type: "dauerlauf", bpm: "148–160 BPM (Zone 3-4)", desc: "45 Min Tempolauf / Fahrtspiel mit variabler Geschwindigkeit", km: 6.5, defaultMin: 45 };
+          l3 = { name: "Lauf 3 (Sonntag - Long Run)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: `${dLong.toFixed(1)} km Langer Vorbereitungslauf`, km: parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.2) };
         } else {
+          // Wochen 37–52: Phase 4 Wettkampf-Peak & Tapering
           phase = 4;
-          phaseName = "Phase 4: Finale Form";
+          phaseName = "Phase 4: Finale Form & Race";
           let dLong = 18;
           if (w >= 40 && w <= 46) dLong = 20;
           else if (w <= 49) dLong = 14;
           else if (w <= 51) dLong = 10;
           else dLong = 21.1;
 
-          l1 = { name: "Lauf 1 (Dienstag)", desc: w === 52 ? "20 Min Beine lockern" : "45 Min Lockerer Lauf", km: w === 52 ? 3 : 6 };
-          l2 = { name: "Lauf 2 (Donnerstag)", desc: w === 52 ? "15 Min Shakeout Run" : "40 Min Locker mit Steigerungen", km: w === 52 ? 2 : 5 };
-          l3 = { name: "Lauf 3 (Sonntag)", desc: w === 52 ? "🏁 DER WETTKAMPFTAG! 21,1 km 🎉" : `${dLong} km Vorbereitungslauf`, km: dLong };
+          l1 = { name: "Lauf 1 (Dienstag)", type: "dauerlauf", bpm: "128–142 BPM (Zone 2)", desc: w === 52 ? "20 Min Ganz lockeres Beineausschütteln" : "45 Min Lockerer Dauerlauf", km: w === 52 ? 2.5 : 6.0, defaultMin: w === 52 ? 20 : 45 };
+          l2 = { name: "Lauf 2 (Donnerstag)", type: "dauerlauf", bpm: "135–150 BPM (Zone 2-3)", desc: w === 52 ? "15 Min Shakeout mit 3 kurzen Steigerungen" : "40 Min Locker mit 4 kurzen Steigerungen", km: w === 52 ? 2.0 : 5.5, defaultMin: w === 52 ? 15 : 40 };
+          l3 = { name: "Lauf 3 (Sonntag)", type: "dauerlauf", bpm: w === 52 ? "145–160 BPM (Wettkampf)" : "125–138 BPM (Zone 2)", desc: w === 52 ? "🏁 DER WETTKAMPFTAG: 21,1 km INS ZIEL! 🥇🎉" : `${dLong} km Ausdauerlauf`, km: dLong, defaultMin: Math.round(dLong * 7) };
         }
 
         plan.push({
@@ -551,58 +634,27 @@
     }
 
     const fullPlan = generateFullPlan();
-    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonV1')) || {
+    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonV2')) || {
       completed: {},
       logs: {}
     };
 
     function saveState(shouldRerender = true) {
-      localStorage.setItem('gnoHalbmarathonV1', JSON.stringify(userProgress));
+      localStorage.setItem('gnoHalbmarathonV2', JSON.stringify(userProgress));
       if (shouldRerender) render();
     }
 
-    // Pace-Berechnungs-Funktion
+    // Präzise Pace-Berechnung
     function formatPace(kmVal, minVal) {
       if (!kmVal || !minVal) return "--:-- min/km";
-      
       const km = parseFloat(String(kmVal).replace(',', '.'));
       const min = parseFloat(String(minVal).replace(',', '.'));
-
-      if (isNaN(km) || isNaN(min) || km <= 0 || min <= 0) {
-        return "--:-- min/km";
-      }
+      if (isNaN(km) || isNaN(min) || km <= 0 || min <= 0) return "--:-- min/km";
 
       const totalSec = (min * 60) / km;
       const m = Math.floor(totalSec / 60);
       const s = Math.round(totalSec % 60);
       return `${m}:${s < 10 ? '0' : ''}${s} min/km`;
-    }
-
-    // Live-Update Handler
-    function handleHeroInput(runId) {
-      const kmInput = document.getElementById(`input_km_${runId}`);
-      const minInput = document.getElementById(`input_min_${runId}`);
-      const noteInput = document.getElementById(`input_note_${runId}`);
-      const paceDisplay = document.getElementById(`pace_display_${runId}`);
-
-      if (!kmInput || !minInput) return;
-
-      const km = kmInput.value;
-      const min = minInput.value;
-      const note = noteInput ? noteInput.value : '';
-
-      if (!userProgress.logs[runId]) userProgress.logs[runId] = {};
-      userProgress.logs[runId].km = km;
-      userProgress.logs[runId].min = min;
-      userProgress.logs[runId].note = note;
-
-      // Im LocalStorage sichern (ohne UI Re-render)
-      localStorage.setItem('gnoHalbmarathonV1', JSON.stringify(userProgress));
-
-      // Live Pace ins Element schreiben
-      if (paceDisplay) {
-        paceDisplay.innerText = `Pace: ${formatPace(km, min)}`;
-      }
     }
 
     function toggleRun(id, showCelebration = false) {
@@ -613,6 +665,32 @@
         openBtsModal();
       }
       saveState(true);
+    }
+
+    function handleWorkoutInput(runId, type) {
+      const kmInput = document.getElementById(`input_km_${runId}`);
+      const minInput = document.getElementById(`input_min_${runId}`);
+      const noteInput = document.getElementById(`input_note_${runId}`);
+      const paceDisplay = document.getElementById(`pace_display_${runId}`);
+
+      if (!userProgress.logs[runId]) userProgress.logs[runId] = {};
+      
+      if (kmInput) userProgress.logs[runId].km = kmInput.value;
+      if (minInput) userProgress.logs[runId].min = minInput.value;
+      if (noteInput) userProgress.logs[runId].note = noteInput.value;
+
+      localStorage.setItem('gnoHalbmarathonV2', JSON.stringify(userProgress));
+
+      if (paceDisplay && type === 'dauerlauf' && kmInput && minInput) {
+        paceDisplay.innerText = `Pace: ${formatPace(kmInput.value, minInput.value)}`;
+      }
+    }
+
+    function toggleRunDetails(runId) {
+      const el = document.getElementById(`detail_box_${runId}`);
+      if (el) {
+        el.classList.toggle('open');
+      }
     }
 
     function openBtsModal() {
@@ -650,39 +728,51 @@
       document.getElementById('progress-bar').style.width = `${pct}%`;
       document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns} Läufe`;
 
-      // Hero Card
+      // Hero Card Render
       const heroContainer = document.getElementById('hero-card-container');
       if (nextRun) {
-        const log = userProgress.logs[nextRun.id] || { km: nextRun.km, min: '', note: '' };
-        const initialKm = log.km !== undefined ? log.km : nextRun.km;
-        const initialMin = log.min || '';
-        const pace = formatPace(initialKm, initialMin);
+        const log = userProgress.logs[nextRun.id] || { km: nextRun.km || '', min: nextRun.defaultMin || '', note: '' };
+        const isDauerlauf = nextRun.type === 'dauerlauf';
+        const pace = isDauerlauf ? formatPace(log.km || nextRun.km, log.min) : null;
 
         heroContainer.innerHTML = `
           <div class="hero-card">
-            <span class="hero-badge">⚡️ Nächster Lauf: Woche ${nextRun.weekNum}</span>
+            <span class="hero-badge">⚡️ Nächste Einheit: Woche ${nextRun.weekNum}</span>
             <div class="hero-title">${nextRun.name}</div>
+            
+            <div class="workout-meta-pills">
+              <span class="meta-pill pill-bpm">❤️ ${nextRun.bpm}</span>
+              <span class="meta-pill pill-type">${isDauerlauf ? '🏃‍♀️ Dauerlauf' : '⏱ Intervall / Geh-Lauf'}</span>
+            </div>
+
             <div class="hero-desc">${nextRun.desc}</div>
 
             <button class="btn-complete-hero" onclick="toggleRun('${nextRun.id}', true)">
-              <span>Lauf als erledigt markieren</span> 💜
+              <span>Einheit abschließen</span> 💜
             </button>
 
             <div class="log-inputs">
-              <div class="input-group">
-                <label>Distanz (km)</label>
-                <input id="input_km_${nextRun.id}" type="text" inputmode="decimal" value="${initialKm}" oninput="handleHeroInput('${nextRun.id}')">
-              </div>
-              <div class="input-group">
+              ${isDauerlauf ? `
+                <div class="input-group">
+                  <label>Distanz (km)</label>
+                  <input id="input_km_${nextRun.id}" type="text" inputmode="decimal" value="${log.km !== undefined ? log.km : nextRun.km}" oninput="handleWorkoutInput('${nextRun.id}', '${nextRun.type}')">
+                </div>
+              ` : ''}
+              
+              <div class="input-group ${!isDauerlauf ? 'input-full' : ''}">
                 <label>Dauer (Minuten)</label>
-                <input id="input_min_${nextRun.id}" type="text" inputmode="decimal" placeholder="z. B. 35" value="${initialMin}" oninput="handleHeroInput('${nextRun.id}')">
+                <input id="input_min_${nextRun.id}" type="text" inputmode="decimal" placeholder="z. B. ${nextRun.defaultMin}" value="${log.min || nextRun.defaultMin}" oninput="handleWorkoutInput('${nextRun.id}', '${nextRun.type}')">
               </div>
-              <div class="calculated-pace" id="pace_display_${nextRun.id}">
-                Pace: ${pace}
-              </div>
+
+              ${isDauerlauf ? `
+                <div class="calculated-pace" id="pace_display_${nextRun.id}">
+                  Pace: ${pace}
+                </div>
+              ` : ''}
+
               <div class="input-group input-full">
                 <label>Gefühl / Notiz</label>
-                <textarea id="input_note_${nextRun.id}" rows="2" placeholder="Wie lief's? (z.B. lockere Beine, gutes Wetter)" oninput="handleHeroInput('${nextRun.id}')">${log.note || ''}</textarea>
+                <textarea id="input_note_${nextRun.id}" rows="2" placeholder="Puls stabil? Beine locker? Wie lief's?" oninput="handleWorkoutInput('${nextRun.id}', '${nextRun.type}')">${log.note || ''}</textarea>
               </div>
             </div>
           </div>
@@ -711,15 +801,55 @@
         w.runs.forEach(r => {
           const isDone = !!userProgress.completed[r.id];
           const log = userProgress.logs[r.id] || {};
-          const pace = formatPace(log.km || r.km, log.min);
+          const isDauerlauf = r.type === 'dauerlauf';
+          const pace = isDauerlauf ? formatPace(log.km || r.km, log.min) : null;
 
           runsHTML += `
             <div class="workout-row ${isDone ? 'done' : ''}">
-              <div class="workout-row-top">
-                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRun('${r.id}', true)">
+              <div class="workout-row-top" onclick="toggleRunDetails('${r.id}')">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onclick="event.stopPropagation();" onchange="toggleRun('${r.id}', true)">
                 <div class="workout-row-label">
-                  <div><b>${r.name}:</b> ${r.desc}</div>
-                  ${log.min ? `<div style="font-size:0.78rem; color:var(--purple); font-weight:700; margin-top:3px;">⏱ ${log.min} Min (${pace}) ${log.note ? '• ' + log.note : ''}</div>` : ''}
+                  <div class="run-title-row">
+                    <span class="run-name">${r.name} ${isDone ? '✅' : ''}</span>
+                    <span style="font-size:0.75rem; color:var(--text-secondary);">${r.bpm.split(' ')[0]}</span>
+                  </div>
+                  <div class="run-detail-desc">${r.desc}</div>
+                  
+                  ${log.min ? `
+                    <div style="font-size:0.78rem; color:var(--purple); font-weight:700; margin-top:4px;">
+                      ⏱ ${log.min} Min ${pace && pace !== '--:-- min/km' ? `(${pace})` : ''} ${log.note ? '• ' + log.note : ''}
+                    </div>
+                  ` : ''}
+
+                  <span class="details-toggle-btn">🔍 Details / Notizen bearbeiten</span>
+                </div>
+              </div>
+
+              <!-- Ausklappbarer Detail- & Bearbeitungsbereich -->
+              <div class="row-detail-box" id="detail_box_${r.id}">
+                <div class="log-inputs" style="margin-top:0; padding-top:4px;">
+                  ${isDauerlauf ? `
+                    <div class="input-group">
+                      <label>Distanz (km)</label>
+                      <input id="input_km_${r.id}" type="text" inputmode="decimal" value="${log.km !== undefined ? log.km : (r.km || '')}" oninput="handleWorkoutInput('${r.id}', '${r.type}')">
+                    </div>
+                  ` : ''}
+                  
+                  <div class="input-group ${!isDauerlauf ? 'input-full' : ''}">
+                    <label>Dauer (Minuten)</label>
+                    <input id="input_min_${r.id}" type="text" inputmode="decimal" placeholder="z. B. ${r.defaultMin}" value="${log.min || r.defaultMin}" oninput="handleWorkoutInput('${r.id}', '${r.type}')">
+                  </div>
+
+                  ${isDauerlauf ? `
+                    <div class="calculated-pace" id="pace_display_${r.id}">
+                      Pace: ${formatPace(log.km || r.km, log.min)}
+                    </div>
+                  ` : ''}
+
+                  <div class="input-group input-full">
+                    <label>Gefühl / Notizen bearbeiten</label>
+                    <textarea id="input_note_${r.id}" rows="2" placeholder="Notizen speichern..." oninput="handleWorkoutInput('${r.id}', '${r.type}')">${log.note || ''}</textarea>
+                  </div>
                 </div>
               </div>
             </div>
