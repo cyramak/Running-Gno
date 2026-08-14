@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Anima Marathon">
+  <title>Anima Marathon Voyage</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.1);
+      --success: #34C759;
+      --success-soft: rgba(52, 199, 89, 0.12);
+      --text: #1C1C1E;
+      --text-secondary: #8E8E93;
+      --border: #E5E5EA;
+      --purple: #AF52DE;
+      --purple-soft: rgba(175, 82, 222, 0.12);
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom)) 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      padding: 8px 4px 0 4px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .streak-badge {
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    p.subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Overall Progress Bar */
+    .progress-widget {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .bar-track {
+      background: #E5E5EA;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      background: linear-gradient(90deg, #007AFF, #5856D6);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* HERO CARD: Nächster Lauf */
+    .hero-card {
+      background: linear-gradient(145deg, #ffffff, #fdfdfd);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 122, 255, 0.08);
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .btn-complete-hero {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+    }
+
+    /* Log Details (Input Fields) */
+    .log-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .input-group input, .input-group textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+    }
+
+    .input-group input:focus, .input-group textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .input-full {
+      grid-column: span 2;
+    }
+
+    .calculated-pace {
+      grid-column: span 2;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    /* Phase & Wochen Timeline */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+    }
+
+    .week-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .week-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: var(--card);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .week-header.completed-week {
+      background: var(--success-soft);
+    }
+
+    .week-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phase-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-secondary);
+    }
+
+    .week-body {
+      padding: 0 16px 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .workout-row {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workout-row-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .workout-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .workout-row-label {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .workout-row.done .workout-row-label {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    /* BTS POPUP CELEBRATION */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .bts-modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 380px;
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .bts-gif-container {
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 14px 0;
+      background: #000;
+    }
+
+    .bts-gif-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .bts-quote {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .bts-subquote {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .btn-bts-close {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Backup Button Box */
+    .backup-section {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-backup {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <h1>Anima's Marathon 🏃‍♀️</h1>
+        <span class="streak-badge" id="streak-badge">💜 0/156 Läufe</span>
+      </div>
+      <p class="subtitle">52 Wochen. 3 Läufe pro Woche. Ins Ziel!</p>
+    </header>
+
+    <!-- Gesamtfortschritt -->
+    <div class="progress-widget">
+      <div class="progress-info">
+        <span>GESAMTFORTSCHRITT</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- HERO CARD: NÄCHSTE EINHEIT -->
+    <div id="hero-card-container">
+      <!-- Wird dynamisch mit der nächsten offenen Einheit befüllt -->
+    </div>
+
+    <!-- ALLE 52 WOCHEN -->
+    <h2 class="section-title">Trainingsplan (52 Wochen)</h2>
+    <div id="weeks-accordion" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+    <!-- BACKUP CONTAINER -->
+    <div class="backup-section">
+      <div style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);">DATENSICHERUNG (BACKUP)</div>
+      <p style="font-size:0.8rem; color:var(--text-secondary);">Sichere deine Zeiten & Notizen als Text-Backup, damit nie etwas verloren geht.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-backup" onclick="exportData()">💾 Exportieren</button>
+        <button class="btn-backup" onclick="importData()">📥 Wiederherstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BTS POPUP MODAL -->
+  <div class="modal-overlay" id="bts-modal">
+    <div class="bts-modal">
+      <div class="bts-quote" id="bts-quote">„Smooth like butter!“ 🧈</div>
+      <div class="bts-subquote" id="bts-subquote">BTS feuert dich an! Lauf abgeschlossen.</div>
+      <div class="bts-gif-container">
+        <img id="bts-gif-img" src="" alt="BTS Celebration">
+      </div>
+      <button class="btn-bts-close" onclick="closeBtsModal()">Borahae! Weiter geht's 💜</button>
+    </div>
+  </div>
+
+  <script>
+    // BTS GIFs & Quotes Collection
+    const btsRewards = [
+      {
+        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3h2cGk4dTBzb3prMXc4NHZ5aWtydzV3Z3F5bXRvN2c3OG42bWpiOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Vz58J8shFWOSVFsN5W/giphy.gif",
+        quote: "„Smooth like butter!“ 🧈",
+        sub: "Jungkook applaudiert deiner Ausdauer!"
+      },
+      {
+        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExd245dW5pdHFrODRkZXJidmV2MmsyaHk4bzJmcWpua3hkdGF6aDR2biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kE2stKE8Ucw4w9WquT/giphy.gif",
+        quote: "„You got the best of me!“ ✨",
+        sub: "Stark durchgezogen, Anima! Weiter so."
+      },
+      {
+        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDFpNzVrb3lqMnZ4dzJvZmxocWN5MmtseWc4cG5yNXc5bnE2dnloOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QZDKw4sTCo15Zox7tX/giphy.gif",
+        quote: "„Teamwork makes the dream work!“ 💜",
+        sub: "RM & Jimin sind stolz auf diesen Lauf!"
+      },
+      {
+        gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNm45bjh1czFvOGM5NG9iaHFrNWhldzYxNmF6eW0xejB3eW5xNHU0bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Z984nsBAomFqaAy8tK/giphy.gif",
+        quote: "„Run bulletproof run, yeah you gotta run!“ 🏃‍♀️",
+        sub: "Ein Schritt näher an den 42,195 km!"
+      }
+    ];
+
+    // 52 WOCHEN PLAN GENERATOR (3 Läufe pro Woche = 156 Läufe)
+    function generateFullPlan() {
+      const plan = [];
+      for (let w = 1; w <= 52; w++) {
+        let phase = 1;
+        let phaseName = "Phase 1: Gewöhnung";
+        let l1, l2, l3;
+
+        if (w <= 12) {
+          phase = 1;
+          phaseName = "Phase 1: Gewöhnung";
+          const dLong = Math.min(10, 4 + Math.floor(w / 2));
+          l1 = { name: "Lauf 1 (Dienstag)", desc: "30–35 Min Lockerer Dauerlauf", km: 4 };
+          l2 = { name: "Lauf 2 (Donnerstag)", desc: "30 Min Intervalle / Geh-Lauf-Wechsel", km: 4 };
+          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: `${dLong} km Langsamer Dauerlauf`, km: dLong };
+        } else if (w <= 24) {
+          phase = 2;
+          phaseName = "Phase 2: Ausdauer-Aufbau";
+          const dLong = Math.min(21, 10 + (w - 12));
+          l1 = { name: "Lauf 1 (Dienstag)", desc: "40–45 Min Lockerer Lauf", km: 6 };
+          l2 = { name: "Lauf 2 (Donnerstag)", desc: "40 Min Fahrtspiel (Tempowechsel)", km: 6 };
+          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: w === 24 ? "21,1 km Halbmarathon-Test! 🎉" : `${dLong} km Langer Dauerlauf`, km: w === 24 ? 21.1 : dLong };
+        } else if (w <= 36) {
+          phase = 3;
+          phaseName = "Phase 3: Spezifische Ausdauer";
+          const dLong = Math.min(28, 18 + Math.floor((w - 24) * 0.9));
+          l1 = { name: "Lauf 1 (Dienstag)", desc: "50 Min Grundlagenausdauer", km: 7 };
+          l2 = { name: "Lauf 2 (Donnerstag)", desc: "45 Min Zügiger Tempolauf", km: 7 };
+          l3 = { name: "Lauf 3 (Sonntag - Long Run)", desc: `${dLong} km Langer Lauf (Gels testen)`, km: dLong };
+        } else {
+          phase = 4;
+          phaseName = "Phase 4: Peak & Tapering";
+          let dLong = 30;
+          if (w >= 37 && w <= 39) dLong = 32;
+          else if (w === 40) dLong = 28;
+          else if (w <= 44) dLong = 22;
+          else if (w <= 48) dLong = 15;
+          else if (w < 52) dLong = 10;
+          else dLong = 42.2;
+
+          l1 = { name: "Lauf 1 (Dienstag)", desc: w === 52 ? "20 Min Beine lockern" : "45 Min Lockerer Lauf", km: w === 52 ? 3 : 6 };
+          l2 = { name: "Lauf 2 (Donnerstag)", desc: w === 52 ? "15 Min Shakeout Run" : "40 Min Locker mit Steigerungen", km: w === 52 ? 2 : 5 };
+          l3 = { name: "Lauf 3 (Sonntag)", desc: w === 52 ? "🏁 DER MARATHON TAG! 42,195 km 🎉" : `${dLong} km Vorbereitungslauf`, km: dLong };
+        }
+
+        plan.push({
+          weekNum: w,
+          phase: phase,
+          phaseName: phaseName,
+          runs: [
+            { id: `w${w}_r1`, ...l1 },
+            { id: `w${w}_r2`, ...l2 },
+            { id: `w${w}_r3`, ...l3 }
+          ]
+        });
+      }
+      return plan;
+    }
+
+    const fullPlan = generateFullPlan();
+    let userProgress = JSON.parse(localStorage.getItem('animaMarathonV3')) || {
+      completed: {},
+      logs: {}
+    };
+
+    function saveState() {
+      localStorage.setItem('animaMarathonV3', JSON.stringify(userProgress));
+      render();
+    }
+
+    // PACE CALCULATOR HELPER
+    function calculatePace(km, minutes) {
+      if (!km || !minutes || km <= 0 || minutes <= 0) return "--:--";
+      const totalSec = (minutes * 60) / km;
+      const m = Math.floor(totalSec / 60);
+      const s = Math.round(totalSec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s} min/km`;
+    }
+
+    function toggleRun(id, showCelebration = false) {
+      const isDone = !userProgress.completed[id];
+      userProgress.completed[id] = isDone;
+
+      if (isDone && showCelebration) {
+        openBtsModal();
+      }
+      saveState();
+    }
+
+    function updateLog(id, field, value) {
+      if (!userProgress.logs[id]) userProgress.logs[id] = {};
+      userProgress.logs[id][field] = value;
+      localStorage.setItem('animaMarathonV3', JSON.stringify(userProgress));
+      
+      // Update Pace in UI
+      const log = userProgress.logs[id];
+      const paceEl = document.getElementById(`pace_${id}`);
+      if (paceEl) {
+        paceEl.innerText = `Pace: ${calculatePace(parseFloat(log.km), parseFloat(log.min))}`;
+      }
+    }
+
+    function openBtsModal() {
+      const rand = btsRewards[Math.floor(Math.random() * btsRewards.length)];
+      document.getElementById('bts-quote').innerText = rand.quote;
+      document.getElementById('bts-subquote').innerText = rand.sub;
+      document.getElementById('bts-gif-img').src = rand.gif;
+      document.getElementById('bts-modal').classList.add('active');
+    }
+
+    function closeBtsModal() {
+      document.getElementById('bts-modal').classList.remove('active');
+    }
+
+    // RENDER LOGIK (Hero Card + Accordion)
+    function render() {
+      let totalRuns = 156;
+      let completedCount = 0;
+      let nextRun = null;
+      let nextWeekNum = 1;
+
+      // Scan progress
+      for (const w of fullPlan) {
+        for (const r of w.runs) {
+          if (userProgress.completed[r.id]) {
+            completedCount++;
+          } else if (!nextRun) {
+            nextRun = { ...r, weekNum: w.weekNum, phaseName: w.phaseName };
+            nextWeekNum = w.weekNum;
+          }
+        }
+      }
+
+      // Progress Update
+      const pct = Math.round((completedCount / totalRuns) * 100);
+      document.getElementById('progress-percent').innerText = `${pct}% (${completedCount}/${totalRuns})`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns} Läufe`;
+
+      // Render Hero Card (Next Workout)
+      const heroContainer = document.getElementById('hero-card-container');
+      if (nextRun) {
+        const log = userProgress.logs[nextRun.id] || { km: nextRun.km, min: '', note: '' };
+        const pace = calculatePace(parseFloat(log.km || nextRun.km), parseFloat(log.min));
+
+        heroContainer.innerHTML = `
+          <div class="hero-card">
+            <span class="hero-badge">⚡️ Nächster Lauf: Woche ${nextRun.weekNum}</span>
+            <div class="hero-title">${nextRun.name}</div>
+            <div class="hero-desc">${nextRun.desc}</div>
+
+            <button class="btn-complete-hero" onclick="toggleRun('${nextRun.id}', true)">
+              <span>Lauf als erledigt markieren</span> 💜
+            </button>
+
+            <div class="log-inputs">
+              <div class="input-group">
+                <label>Distanz (km)</label>
+                <input type="number" step="0.1" value="${log.km || nextRun.km}" oninput="updateLog('${nextRun.id}', 'km', this.value)">
+              </div>
+              <div class="input-group">
+                <label>Dauer (Minuten)</label>
+                <input type="number" placeholder="z. B. 35" value="${log.min || ''}" oninput="updateLog('${nextRun.id}', 'min', this.value)">
+              </div>
+              <div class="calculated-pace" id="pace_${nextRun.id}">
+                Pace: ${pace}
+              </div>
+              <div class="input-group input-full">
+                <label>Gefühl / Notiz</label>
+                <textarea rows="2" placeholder="Wie lief's? (z.B. Beine leicht, gutes Tempo)" oninput="updateLog('${nextRun.id}', 'note', this.value)">${log.note || ''}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        heroContainer.innerHTML = `
+          <div class="hero-card" style="text-align:center; border-color:var(--success);">
+            <div class="hero-title">🎉 DU HAST ES GESCHAFFT! 🏆</div>
+            <div class="hero-desc">Alle 52 Wochen absolviert. Du bist bereit für den Marathon!</div>
+          </div>
+        `;
+      }
+
+      // Render 52 Weeks Accordion
+      const accordion = document.getElementById('weeks-accordion');
+      accordion.innerHTML = '';
+
+      fullPlan.forEach(w => {
+        const isWeekDone = w.runs.every(r => userProgress.completed[r.id]);
+        const isOpen = (w.weekNum === nextWeekNum);
+
+        const weekDiv = document.createElement('div');
+        weekDiv.className = 'week-card';
+
+        let runsHTML = '';
+        w.runs.forEach(r => {
+          const isDone = !!userProgress.completed[r.id];
+          const log = userProgress.logs[r.id] || {};
+          const pace = calculatePace(parseFloat(log.km || r.km), parseFloat(log.min));
+
+          runsHTML += `
+            <div class="workout-row ${isDone ? 'done' : ''}">
+              <div class="workout-row-top">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRun('${r.id}', true)">
+                <div class="workout-row-label">
+                  <div><b>${r.name}:</b> ${r.desc}</div>
+                  ${log.min ? `<div style="font-size:0.75rem; color:var(--purple); font-weight:700; margin-top:2px;">⏱ ${log.min} Min (${pace}) ${log.note ? '• ' + log.note : ''}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        weekDiv.innerHTML = `
+          <div class="week-header ${isWeekDone ? 'completed-week' : ''}" onclick="toggleAccordion('week_body_${w.weekNum}')">
+            <div class="week-header-left">
+              <span class="phase-tag">P${w.phase}</span>
+              <span>Woche ${w.weekNum} ${isWeekDone ? '✅' : ''}</span>
+            </div>
+            <span style="font-size:0.8rem; color:var(--text-secondary);">${isOpen ? '▲' : '▼'}</span>
+          </div>
+          <div class="week-body" id="week_body_${w.weekNum}" style="display: ${isOpen ? 'flex' : 'none'};">
+            ${runsHTML}
+          </div>
+        `;
+        accordion.appendChild(weekDiv);
+      });
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    // BACKUP IMPORT / EXPORT
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userProgress));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `marathon_backup_${new Date().toISOString().slice(0,10)}.json`);
+      dlAnchor.click();
+    }
+
+    function importData() {
+      const input = prompt("Füge hier deinen gesicherten Backup-Code (JSON) ein:");
+      if (input) {
+        try {
+          userProgress = JSON.parse(input);
+          saveState();
+          alert("Erfolgreich wiederhergestellt!");
+        } catch (e) {
+          alert("Fehler beim Importieren: Ungültiger Code.");
+        }
+      }
+    }
+
+    // Initialisierung
+    render();
+  </script>
+</body>
+</html>
