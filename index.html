@@ -6,9 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Gno Halbmarathon">
-  <title>Gno's Halbmarathon</title>
+  <title>Gno's Halbmarathon – Road to 18. April</title>
   
-  <!-- Canvas Confetti Library für Belohnungseffekte -->
+  <!-- Canvas Confetti Library -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <style>
@@ -52,7 +52,6 @@
       margin: 0 auto;
     }
 
-    /* Sticky Blur Header */
     .app-header {
       display: flex;
       justify-content: space-between;
@@ -61,7 +60,7 @@
     }
 
     .app-header h1 {
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.03em;
     }
@@ -75,7 +74,6 @@
       border-radius: 20px;
     }
 
-    /* TAB CONTENT WRAPPER */
     .tab-pane {
       display: none;
       flex-direction: column;
@@ -92,7 +90,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* APPLE HEALTH WEEKLY RING WIDGET */
     .health-widget {
       background: var(--card);
       border-radius: var(--radius);
@@ -155,7 +152,6 @@
       color: var(--text-sec);
     }
 
-    /* HERO CARD: NÄCHSTER LAUF */
     .hero-card {
       background: linear-gradient(145deg, #ffffff, #fbfbfd);
       border: 2px solid var(--accent);
@@ -200,6 +196,7 @@
 
     .pill-bpm { background: #fee2e2; color: #b91c1c; }
     .pill-type { background: #e0e7ff; color: #3730a3; }
+    .pill-date { background: #fef3c7; color: #92400e; }
 
     .hero-desc {
       background: var(--bg);
@@ -229,7 +226,6 @@
       gap: 8px;
     }
 
-    /* INPUTS & PACE */
     .log-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -277,7 +273,6 @@
       text-align: center;
     }
 
-    /* PHASE FILTER TABS (TAB 2) */
     .phase-filter-bar {
       display: flex;
       gap: 8px;
@@ -306,7 +301,6 @@
       border-color: var(--text);
     }
 
-    /* WEEK CARDS (TAB 2) */
     .week-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -358,7 +352,6 @@
       margin-top: 2px;
     }
 
-    /* LOGBUCH & TROPHÄEN (TAB 3) */
     .stats-card-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -423,7 +416,6 @@
       border-radius: 8px;
     }
 
-    /* NATIVE IOS BOTTOM TAB BAR */
     .tab-bar {
       position: fixed;
       bottom: 0;
@@ -462,7 +454,6 @@
       font-size: 1.35rem;
     }
 
-    /* MODAL POPUP */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -527,15 +518,14 @@
     <header class="app-header">
       <div>
         <h1>Gno's Halbmarathon</h1>
-        <p style="font-size:0.85rem; color:var(--text-sec);">Roadmap ins Ziel • 52 Wochen</p>
+        <p style="font-size:0.85rem; color:var(--text-sec);">Ziel: 18. April 🏁 • 33 Wochen</p>
       </div>
-      <span class="streak-badge" id="streak-badge">💜 0/156</span>
+      <span class="streak-badge" id="streak-badge">💜 0/99</span>
     </header>
 
-    <!-- ================= TAB 1: HEUTE ================= -->
+    <!-- TAB 1: HEUTE -->
     <div id="tab-today" class="tab-pane active">
       
-      <!-- Apple Health Style Activity Ring -->
       <div class="health-widget">
         <div class="ring-container">
           <svg class="ring-svg" viewBox="0 0 80 80">
@@ -550,26 +540,24 @@
         </div>
       </div>
 
-      <!-- Hero Card: Nächste Einheit -->
       <div id="hero-card-container"></div>
     </div>
 
-    <!-- ================= TAB 2: TRAININGSPLAN ================= -->
+    <!-- TAB 2: TRAININGSPLAN -->
     <div id="tab-plan" class="tab-pane">
       <div class="phase-filter-bar">
-        <button class="phase-btn active" onclick="filterPhase(0)">Alle 52 W</button>
+        <button class="phase-btn active" onclick="filterPhase(0)">Alle 33 W</button>
         <button class="phase-btn" onclick="filterPhase(1)">P1: Gewöhnung</button>
-        <button class="phase-btn" onclick="filterPhase(2)">P2: Ausdauer</button>
+        <button class="phase-btn" onclick="filterPhase(2)">P2: Aufbau</button>
         <button class="phase-btn" onclick="filterPhase(3)">P3: Spezifisch</button>
-        <button class="phase-btn" onclick="filterPhase(4)">P4: Race</button>
+        <button class="phase-btn" onclick="filterPhase(4)">P4: Race (April)</button>
       </div>
 
       <div id="weeks-accordion"></div>
     </div>
 
-    <!-- ================= TAB 3: LOGBUCH & PROFIL ================= -->
+    <!-- TAB 3: LOGBUCH -->
     <div id="tab-log" class="tab-pane">
-      <!-- Quick Stats -->
       <div class="stats-card-grid">
         <div class="stat-card">
           <div class="stat-val" id="stat-total-km">0</div>
@@ -586,11 +574,8 @@
       </div>
 
       <h3 style="font-size:1.1rem; font-weight:800; margin-top:8px;">Abgeschlossene Einheiten</h3>
-      <div class="log-feed" id="completed-log-feed">
-        <!-- Dynamisch befüllt mit allen erledigten Läufen -->
-      </div>
+      <div class="log-feed" id="completed-log-feed"></div>
 
-      <!-- Datensicherung -->
       <div style="background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-top:8px;">
         <div style="font-size:0.85rem; font-weight:700; color:var(--text-sec); margin-bottom:8px;">DATENSICHERUNG (BACKUP)</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -601,7 +586,7 @@
     </div>
   </div>
 
-  <!-- NATIVE IOS BOTTOM TAB BAR -->
+  <!-- NATIVE IOS TAB BAR -->
   <nav class="tab-bar">
     <div class="tab-item active" id="btn-tab-today" onclick="switchTab('today')">
       <span class="tab-icon">⚡️</span>
@@ -634,66 +619,81 @@
       { gif: "https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif", quote: "„Smooth like butter!“ 🧈", sub: "Jungkook applaudiert deiner Ausdauer!" },
       { gif: "https://media.giphy.com/media/yoJC2GnSClbPOkV0eA/giphy.gif", quote: "„You got the best of me!“ ✨", sub: "Stark durchgezogen, Gno! Weiter so." },
       { gif: "https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif", quote: "„Teamwork makes the dream work!“ 💜", sub: "RM & Jimin sind stolz auf diesen Lauf!" },
-      { gif: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif", quote: "„Run bulletproof run, yeah you gotta run!“ 🏃‍♀️", sub: "Ein großer Schritt näher ans Ziel!" },
+      { gif: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif", quote: "„Run bulletproof run, yeah you gotta run!“ 🏃‍♀️", sub: "Ein Schritt näher an den 18. April!" },
       { gif: "https://media.giphy.com/media/chzz1FQgqhytWRWbp3/giphy.gif", quote: "„Permission to Dance (and Run)!“ 💃", sub: "Absolute Spitzenklasse heute!" }
     ];
 
-    function generateFullPlan() {
+    // Exakter Kalenderplan rückwärts vom 18. April 2027 gerechnet (Start: 31. August 2026 = 33 Wochen)
+    function generateTargetedPlan() {
       const plan = [];
-      for (let w = 1; w <= 52; w++) {
+      const startDate = new Date(2026, 7, 31); // 31. August 2026 (Montag)
+      const months = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+
+      function fmtDate(d) {
+        return `${d.getDate()}. ${months[d.getMonth()]}`;
+      }
+
+      for (let w = 1; w <= 33; w++) {
         let phase = 1, phaseName = "Phase 1: Gewöhnung", l1, l2, l3;
 
-        if (w <= 4) {
-          phase = 1; phaseName = "Phase 1: Gewöhnung";
-          l1 = { name: "Lauf 1 (Di)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 6x [1,5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen", km: 3.0, defaultMin: 28 };
-          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: "5 Min Gehen • 5x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen", km: 3.0, defaultMin: 25 };
-          l3 = { name: "Lauf 3 (So)", type: "intervall", bpm: "120–135 BPM (Zone 1-2)", desc: "5 Min Gehen • 7x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen", km: 3.5, defaultMin: 31 };
-        } else if (w <= 8) {
-          phase = 1; phaseName = "Phase 1: Trab-Intervalle";
-          l1 = { name: "Lauf 1 (Di)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 5x [3 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: 3.5, defaultMin: 28 };
-          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "128–142 BPM (Zone 2)", desc: "4 Min Gehen • 4x [4 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: 3.8, defaultMin: 28 };
-          l3 = { name: "Lauf 3 (So)", type: "intervall", bpm: "125–138 BPM (Zone 2)", desc: "5 Min Gehen • 4x [5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen", km: 4.5, defaultMin: 36 };
-        } else if (w <= 12) {
-          phase = 1; phaseName = "Phase 1: Erste Dauerläufe";
-          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "25–30 Min durchgehend locker traben (Sprechtempo)", km: 3.5, defaultMin: 28 };
-          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "140–155 BPM (Zone 3)", desc: "10 Min Einlaufen • 4x [2 Min zügig / 2 Min Gehen] • 5 Min Auslaufen", km: 4.0, defaultMin: 31 };
-          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: "5–6 km Langsamer Dauerlauf am Stück (ohne Gehpausen)", km: 5.5, defaultMin: 45 };
-        } else if (w <= 24) {
-          phase = 2; phaseName = "Phase 2: Ausdauer-Aufbau";
-          const dLong = Math.min(21.1, 8 + (w - 12) * 1.1);
-          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "40–45 Min Lockere Grundlagenausdauer", km: 5.5, defaultMin: 40 };
-          l2 = { name: "Lauf 2 (Do)", type: "intervall", bpm: "150–165 BPM (Zone 4)", desc: "10 Min Aufwärmen • 5x 500m Flott mit 2 Min Gehpause • 10 Min Auslaufen", km: 5.0, defaultMin: 35 };
-          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: "125–138 BPM (Zone 2)", desc: w === 24 ? "21,1 km Halbmarathon-Testlauf 🎉" : `${dLong.toFixed(1)} km Sehr langsamer Dauerlauf`, km: w === 24 ? 21.1 : parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.5) };
-        } else if (w <= 36) {
-          phase = 3; phaseName = "Phase 3: Spezifische Ausdauer";
-          const dLong = Math.min(21.1, 14 + (w - 24) * 0.6);
-          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "50 Min Ruhiger Grundlagenlauf", km: 7.0, defaultMin: 50 };
-          l2 = { name: "Lauf 2 (Do)", type: "dauerlauf", bpm: "148–160 BPM (Zone 3-4)", desc: "45 Min Tempolauf mit variabler Pace", km: 6.5, defaultMin: 45 };
-          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: `${dLong.toFixed(1)} km Langer Vorbereitungslauf`, km: parseFloat(dLong.toFixed(1)), defaultMin: Math.round(dLong * 7.2) };
+        // Datum für Di (Tag 1), Do (Tag 3), So (Tag 6) berechnen
+        const weekStart = new Date(startDate.getTime() + (w - 1) * 7 * 24 * 60 * 60 * 1000);
+        const dTue = new Date(weekStart.getTime() + 1 * 24 * 60 * 60 * 1000);
+        const dThu = new Date(weekStart.getTime() + 3 * 24 * 60 * 60 * 1000);
+        const dSun = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
+
+        if (w <= 8) {
+          phase = 1; phaseName = "Phase 1: Basis & Gewöhnung";
+          const dLong = (3.0 + (w * 0.4)).toFixed(1);
+          l1 = { name: "Lauf 1", dateStr: `Di, ${fmtDate(dTue)}`, type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: w <= 4 ? "5 Min Gehen • 6x [1,5 Min Traben / 1,5 Min Gehen] • 5 Min Gehen" : "4 Min Gehen • 5x [3 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: 3.0, defaultMin: 28 };
+          l2 = { name: "Lauf 2", dateStr: `Do, ${fmtDate(dThu)}`, type: "intervall", bpm: "125–140 BPM (Zone 2)", desc: w <= 4 ? "5 Min Gehen • 5x [2 Min Traben / 1 Min Gehen] • 5 Min Gehen" : "4 Min Gehen • 4x [4 Min Traben / 1 Min Gehen] • 4 Min Gehen", km: 3.2, defaultMin: 28 };
+          l3 = { name: "Lauf 3 (Sonntag)", dateStr: `So, ${fmtDate(dSun)}`, type: "intervall", bpm: "120–135 BPM (Zone 1-2)", desc: `${dLong} km Wechsel aus Traben & flottem Gehen`, km: parseFloat(dLong), defaultMin: 35 };
+        } else if (w <= 18) {
+          phase = 2; phaseName = "Phase 2: Erste Dauerläufe & Ausdauer";
+          const dLong = Math.min(14, 6 + (w - 8) * 0.8).toFixed(1);
+          l1 = { name: "Lauf 1", dateStr: `Di, ${fmtDate(dTue)}`, type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "30–40 Min lockerer Dauerlauf am Stück (Sprechtempo)", km: 4.5, defaultMin: 32 };
+          l2 = { name: "Lauf 2", dateStr: `Do, ${fmtDate(dThu)}`, type: "intervall", bpm: "145–160 BPM (Zone 3-4)", desc: "10 Min Einlaufen • 5x 400m zügig mit 2 Min Gehpause • 5 Min Auslaufen", km: 4.5, defaultMin: 32 };
+          l3 = { name: "Lauf 3 (Long Run)", dateStr: `So, ${fmtDate(dSun)}`, type: "dauerlauf", bpm: "125–138 BPM (Zone 2)", desc: `${dLong} km Sehr langsamer Dauerlauf`, km: parseFloat(dLong), defaultMin: Math.round(dLong * 7.5) };
+        } else if (w <= 28) {
+          phase = 3; phaseName = "Phase 3: Spezifischer Aufbau";
+          const dLong = Math.min(19, 14 + (w - 18) * 0.5).toFixed(1);
+          l1 = { name: "Lauf 1", dateStr: `Di, ${fmtDate(dTue)}`, type: "dauerlauf", bpm: "130–145 BPM (Zone 2)", desc: "45–50 Min Ruhige Grundlagenausdauer", km: 6.5, defaultMin: 45 };
+          l2 = { name: "Lauf 2", dateStr: `Do, ${fmtDate(dThu)}`, type: "dauerlauf", bpm: "145–158 BPM (Zone 3-4)", desc: "45 Min Tempolauf / Fahrtspiel mit wechselnder Pace", km: 6.0, defaultMin: 40 };
+          l3 = { name: "Lauf 3 (Long Run)", dateStr: `So, ${fmtDate(dSun)}`, type: "dauerlauf", bpm: "128–140 BPM (Zone 2)", desc: w === 28 ? "18,5 km Peak-Lauf (Gels & Trinken testen!)" : `${dLong} km Langer Dauerlauf`, km: parseFloat(dLong), defaultMin: Math.round(dLong * 7.2) };
         } else {
-          phase = 4; phaseName = "Phase 4: Finale Form & Race";
-          let dLong = 18;
-          if (w >= 40 && w <= 46) dLong = 20;
-          else if (w <= 49) dLong = 14;
-          else if (w <= 51) dLong = 10;
+          phase = 4; phaseName = "Phase 4: Finale Form & Race (April)";
+          let dLong = 16;
+          if (w === 29) dLong = 18;
+          else if (w === 30) dLong = 14;
+          else if (w === 31) dLong = 10;
+          else if (w === 32) dLong = 8;
           else dLong = 21.1;
 
-          l1 = { name: "Lauf 1 (Di)", type: "dauerlauf", bpm: "128–142 BPM (Zone 2)", desc: w === 52 ? "20 Min Beine lockern" : "45 Min Lockerer Dauerlauf", km: w === 52 ? 2.5 : 6.0, defaultMin: w === 52 ? 20 : 45 };
-          l2 = { name: "Lauf 2 (Do)", type: "dauerlauf", bpm: "135–150 BPM (Zone 2-3)", desc: w === 52 ? "15 Min Shakeout mit 3 Steigerungen" : "40 Min Locker mit Steigerungen", km: w === 52 ? 2.0 : 5.5, defaultMin: w === 52 ? 15 : 40 };
-          l3 = { name: "Lauf 3 (So)", type: "dauerlauf", bpm: w === 52 ? "145–160 BPM (Wettkampf)" : "125–138 BPM (Zone 2)", desc: w === 52 ? "🏁 WETTKAMPFTAG: 21,1 km INS ZIEL! 🥇🎉" : `${dLong} km Ausdauerlauf`, km: dLong, defaultMin: Math.round(dLong * 7) };
+          l1 = { name: "Lauf 1", dateStr: `Di, ${fmtDate(dTue)}`, type: "dauerlauf", bpm: "128–142 BPM (Zone 2)", desc: w === 33 ? "20 Min Beine ganz locker ausschütteln" : "40 Min Lockerer Dauerlauf", km: w === 33 ? 2.5 : 5.5, defaultMin: w === 33 ? 20 : 38 };
+          l2 = { name: "Lauf 2", dateStr: `Do, ${fmtDate(dThu)}`, type: "dauerlauf", bpm: "135–150 BPM (Zone 2-3)", desc: w === 33 ? "15 Min Shakeout mit 3 kurzen Antritten" : "35 Min Locker mit 4 Steigerungen", km: w === 33 ? 2.0 : 5.0, defaultMin: w === 33 ? 15 : 35 };
+          l3 = { name: "Lauf 3", dateStr: `So, ${fmtDate(dSun)}`, type: "dauerlauf", bpm: w === 33 ? "145–160 BPM (Wettkampf)" : "125–138 BPM (Zone 2)", desc: w === 33 ? "🏁 DER 18. APRIL: 21,1 km WETTKAMPF INS ZIEL! 🎉🥇" : `${dLong} km Tapering-Lauf`, km: dLong, defaultMin: Math.round(dLong * 7) };
         }
 
-        plan.push({ weekNum: w, phase: phase, phaseName: phaseName, runs: [ { id: `w${w}_r1`, ...l1 }, { id: `w${w}_r2`, ...l2 }, { id: `w${w}_r3`, ...l3 } ] });
+        plan.push({
+          weekNum: w,
+          phase: phase,
+          phaseName: phaseName,
+          runs: [
+            { id: `w${w}_r1`, ...l1 },
+            { id: `w${w}_r2`, ...l2 },
+            { id: `w${w}_r3`, ...l3 }
+          ]
+        });
       }
       return plan;
     }
 
-    const fullPlan = generateFullPlan();
-    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonV3')) || { completed: {}, logs: {} };
+    const fullPlan = generateTargetedPlan();
+    let userProgress = JSON.parse(localStorage.getItem('gnoHalbmarathonAprilV1')) || { completed: {}, logs: {} };
     let selectedPhaseFilter = 0;
 
     function saveState(shouldRerender = true) {
-      localStorage.setItem('gnoHalbmarathonV3', JSON.stringify(userProgress));
+      localStorage.setItem('gnoHalbmarathonAprilV1', JSON.stringify(userProgress));
       if (shouldRerender) render();
     }
 
@@ -722,7 +722,6 @@
       userProgress.completed[id] = isDone;
 
       if (isDone && showCelebration) {
-        // Confetti Burst
         if (typeof confetti === 'function') {
           confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
         }
@@ -742,7 +741,7 @@
       if (minInput) userProgress.logs[runId].min = minInput.value;
       if (noteInput) userProgress.logs[runId].note = noteInput.value;
 
-      localStorage.setItem('gnoHalbmarathonV3', JSON.stringify(userProgress));
+      localStorage.setItem('gnoHalbmarathonAprilV1', JSON.stringify(userProgress));
 
       if (paceDisplay && type === 'dauerlauf' && kmInput && minInput) {
         paceDisplay.innerText = `Pace: ${formatPace(kmInput.value, minInput.value)}`;
@@ -770,12 +769,11 @@
     }
 
     function render() {
-      const totalRuns = 156;
+      const totalRuns = 99; // 33 Wochen * 3 Läufe
       let completedCount = 0;
       let nextRun = null;
       let nextWeek = fullPlan[0];
 
-      // Berechne nächsten offenen Lauf & aktuelle Woche
       for (const w of fullPlan) {
         for (const r of w.runs) {
           if (userProgress.completed[r.id]) {
@@ -787,10 +785,8 @@
         }
       }
 
-      // Streak Badge Update
       document.getElementById('streak-badge').innerText = `💜 ${completedCount}/${totalRuns}`;
 
-      // Apple Health Style Weekly Ring
       const currentWeekDoneCount = nextWeek.runs.filter(r => userProgress.completed[r.id]).length;
       document.getElementById('ring-week-title').innerText = `Woche ${nextWeek.weekNum}`;
       document.getElementById('ring-week-desc').innerText = `${currentWeekDoneCount} von 3 Läufen dieser Woche erledigt`;
@@ -799,7 +795,6 @@
       const offset = circumference - (currentWeekDoneCount / 3) * circumference;
       document.getElementById('week-ring-circle').style.strokeDashoffset = offset;
 
-      // HERO CARD RENDER (TAB 1)
       const heroContainer = document.getElementById('hero-card-container');
       if (nextRun) {
         const log = userProgress.logs[nextRun.id] || { km: nextRun.km || '', min: nextRun.defaultMin || '', note: '' };
@@ -812,6 +807,7 @@
             <div class="hero-title">${nextRun.name}</div>
             
             <div class="pill-group">
+              <span class="pill pill-date">📅 ${nextRun.dateStr}</span>
               <span class="pill pill-bpm">❤️ ${nextRun.bpm}</span>
               <span class="pill pill-type">${isDauerlauf ? '🏃‍♀️ Dauerlauf' : '⏱ Intervall'}</span>
             </div>
@@ -852,7 +848,7 @@
         heroContainer.innerHTML = `
           <div class="hero-card" style="text-align:center;">
             <div class="hero-title">🎉 DU HAST ES GESCHAFFT! 🏆</div>
-            <div style="color:var(--text-sec); margin-top:6px;">Alle 52 Wochen absolviert. Bereit für den Halbmarathon!</div>
+            <div style="color:var(--text-sec); margin-top:6px;">Alle Einheiten bis zum 18. April absolviert. Viel Erfolg beim Halbmarathon!</div>
           </div>
         `;
       }
@@ -861,7 +857,6 @@
       renderLogTab(completedCount);
     }
 
-    // PLAN TAB RENDER (TAB 2)
     function renderPlanTab() {
       const accordion = document.getElementById('weeks-accordion');
       accordion.innerHTML = '';
@@ -886,7 +881,10 @@
               <div class="workout-item-top">
                 <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRun('${r.id}', true)">
                 <div style="flex:1;">
-                  <div style="font-weight:700; font-size:0.9rem;">${r.name} ${isDone ? '✅' : ''}</div>
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700; font-size:0.9rem;">${r.name} ${isDone ? '✅' : ''}</span>
+                    <span style="font-size:0.75rem; font-weight:700; color:#b45309;">${r.dateStr}</span>
+                  </div>
                   <div style="font-size:0.8rem; color:#475569; margin-top:2px;">${r.desc}</div>
                   ${log.min ? `<div style="font-size:0.75rem; color:var(--purple); font-weight:700; margin-top:4px;">⏱ ${log.min} Min ${pace && pace !== '--:-- min/km' ? `(${pace})` : ''} ${log.note ? '• ' + log.note : ''}</div>` : ''}
                 </div>
@@ -908,7 +906,6 @@
       });
     }
 
-    // LOGBUCH & STATS RENDER (TAB 3)
     function renderLogTab(completedCount) {
       let totalKm = 0;
       let totalMin = 0;
@@ -930,7 +927,7 @@
             entry.className = 'log-entry';
             entry.innerHTML = `
               <div class="log-entry-left">
-                <h4>Woche ${w.weekNum}: ${r.name}</h4>
+                <h4>Woche ${w.weekNum}: ${r.name} (${r.dateStr})</h4>
                 <p>⏱ ${min} Min ${km ? `• ${km} km` : ''} ${log.note ? `• <i>"${log.note}"</i>` : ''}</p>
               </div>
               <span class="log-entry-badge">${pace}</span>
@@ -953,7 +950,7 @@
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userProgress));
       const dlAnchor = document.createElement('a');
       dlAnchor.setAttribute("href", dataStr);
-      dlAnchor.setAttribute("download", `gno_halbmarathon_backup_${new Date().toISOString().slice(0,10)}.json`);
+      dlAnchor.setAttribute("download", `gno_halbmarathon_april_backup.json`);
       dlAnchor.click();
     }
 
